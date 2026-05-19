@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="../js/plan.js"></script>
+  <!-- Auth Guard -->
+  <script>
+    (function(){
+      var token = localStorage.getItem('token');
+      if(!token){
+        localStorage.setItem('redirectAfterLogin', window.location.href);
+        window.location.replace('login.html');
+      }
+    })();
+  </script>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TriSecure — PHISHING Quiz</title>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Outfit:wght@300;400;600;700;900&display=swap" rel="stylesheet"/>
+  <style>
+    :root{--bg:#050810;--surface:#0a0f1e;--border:#111827;--grid:rgba(0,200,255,0.03);--accent:#00c8ff;--accent2:#ff4d6d;--accent3:#00ff99;--text:#e4e9f5;--muted:#4a5568;--card-bg:#0d1525;--c:#ff4d6d;--cbg:rgba(255,77,109,0.08);--cborder:rgba(255,77,109,0.2)}
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    body{background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;min-height:100vh;overflow-x:hidden}
+    body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:48px 48px;pointer-events:none;z-index:0}
+    .glow-orb{position:fixed;border-radius:50%;filter:blur(120px);pointer-events:none;z-index:0;opacity:0.15}
+    .glow-orb.one{width:500px;height:500px;background:var(--c);top:-150px;right:-80px}
+    /* NAVBAR */
+    nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 40px;height:64px;background:rgba(5,8,16,0.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
+    .nav-logo{font-family:'Share Tech Mono',monospace;font-size:18px;color:var(--accent);letter-spacing:2px;text-decoration:none;display:flex;align-items:center;gap:10px;white-space:nowrap;padding-right:24px;border-right:1px solid var(--border);margin-right:8px}
+    .nav-logo .shield{width:24px;height:24px;background:linear-gradient(135deg,var(--accent),var(--accent2));clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);display:inline-block;flex-shrink:0}
+    .nav-links{display:flex;align-items:center;gap:2px;flex:1}
+    .nav-link{font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--muted);text-decoration:none;padding:8px 14px;border-radius:5px;transition:all 0.2s;white-space:nowrap}
+    .nav-link:hover{color:var(--text);background:rgba(255,255,255,0.05)}
+    .nav-link.active{color:var(--c);background:var(--cbg)}
+    .nav-badge{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:2px;background:rgba(255,77,109,0.1);color:var(--c);border:1px solid var(--cborder);border-radius:3px;padding:3px 8px;margin-left:4px}
+    .nav-profile{position:relative;display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:5px;cursor:pointer;margin-left:auto;border:1px solid var(--border);background:var(--surface);transition:all 0.2s;user-select:none}
+    .nav-profile:hover{border-color:var(--cborder);background:var(--card-bg)}
+    .profile-avatar{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-family:'Share Tech Mono',monospace;font-size:11px;font-weight:700;color:#050810;flex-shrink:0}
+    .profile-name{font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--text)}
+    .profile-caret{font-size:8px;color:var(--muted);transition:transform 0.2s}
+    .nav-profile.open .profile-caret{transform:rotate(180deg)}
+    .profile-dropdown{position:absolute;top:calc(100% + 8px);right:0;min-width:180px;background:var(--card-bg);border:1px solid var(--border);border-radius:8px;overflow:hidden;box-shadow:0 16px 40px rgba(0,0,0,0.5);opacity:0;pointer-events:none;transform:translateY(-8px);transition:all 0.2s}
+    .nav-profile.open .profile-dropdown{opacity:1;pointer-events:all;transform:translateY(0)}
+    .dropdown-item{display:block;padding:11px 16px;font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--text);text-decoration:none;transition:background 0.15s}
+    .dropdown-item:hover{background:rgba(255,255,255,0.05)}
+    .dropdown-item.logout{color:var(--accent2)}
+    .dropdown-divider{height:1px;background:var(--border);margin:4px 0}
+    /* LIVES BAR */
+    .lives-bar{position:fixed;top:64px;left:0;right:0;z-index:99;background:rgba(5,8,16,0.95);border-bottom:1px solid var(--border);padding:10px 40px;display:flex;align-items:center;justify-content:space-between}
+    .lives-left{display:flex;align-items:center;gap:12px}
+    .lives-label{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--muted)}
+    .hearts{display:flex;gap:6px}
+    .heart{font-size:20px;transition:all 0.3s}
+    .heart.lost{filter:grayscale(1);opacity:0.3}
+    .lives-right{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted)}
+    .back-to-sim{display:flex;align-items:center;gap:6px;font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:1px;color:var(--c);text-decoration:none;border:1px solid var(--cborder);border-radius:4px;padding:5px 12px;transition:all 0.2s;cursor:pointer;background:none}
+    .back-to-sim:hover{background:var(--cbg)}
+    /* PAGE */
+    .page{position:relative;z-index:1;padding-top:120px;max-width:720px;margin:0 auto;padding-left:24px;padding-right:24px;padding-bottom:80px}
+    /* HEADER */
+    .quiz-header{text-align:center;margin-bottom:36px;animation:fadeUp 0.5s ease both}
+    .quiz-tag{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:4px;color:var(--c);text-transform:uppercase;margin-bottom:10px}
+    .quiz-title{font-size:clamp(26px,5vw,40px);font-weight:900;letter-spacing:-1px;margin-bottom:8px}
+    .quiz-sub{font-size:14px;color:#8899bb}
+    /* PROGRESS BAR */
+    .q-progress{background:var(--card-bg);border:1px solid var(--border);border-radius:10px;padding:14px 20px;margin-bottom:28px;display:flex;align-items:center;gap:14px}
+    .qp-label{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted);white-space:nowrap}
+    .qp-bar{flex:1;height:5px;background:var(--border);border-radius:3px;overflow:hidden}
+    .qp-fill{height:100%;background:var(--c);border-radius:3px;transition:width 0.5s ease}
+    .qp-count{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--c);white-space:nowrap}
+    /* QUESTION CARD */
+    .q-card{background:var(--card-bg);border:1px solid var(--border);border-radius:14px;padding:28px;margin-bottom:20px;animation:fadeUp 0.4s ease both}
+    .q-num{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:3px;color:var(--c);text-transform:uppercase;margin-bottom:12px}
+    .q-text{font-size:17px;font-weight:700;line-height:1.5;margin-bottom:24px}
+    .options{display:flex;flex-direction:column;gap:10px}
+    .option{padding:14px 18px;background:var(--surface);border:1px solid var(--border);border-radius:8px;font-size:14px;color:#9aaabb;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;gap:12px}
+    .option:hover:not(.disabled){border-color:var(--cborder);color:var(--text);background:var(--cbg)}
+    .option.selected{border-color:var(--cborder);background:var(--cbg);color:var(--text)}
+    .option.correct{border-color:#00ff99;background:rgba(0,255,153,0.08);color:#00ff99}
+    .option.wrong{border-color:#ff4d6d;background:rgba(255,77,109,0.08);color:#ff4d6d}
+    .option.disabled{cursor:default}
+    .opt-letter{width:26px;height:26px;border-radius:50%;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:'Share Tech Mono',monospace;font-size:11px;flex-shrink:0;transition:all 0.2s}
+    .option.correct .opt-letter{border-color:#00ff99;background:rgba(0,255,153,0.15);color:#00ff99}
+    .option.wrong .opt-letter{border-color:#ff4d6d;background:rgba(255,77,109,0.15);color:#ff4d6d}
+    /* EXPLANATION */
+    .explanation{background:rgba(0,255,153,0.06);border:1px solid rgba(0,255,153,0.15);border-radius:8px;padding:14px 18px;margin-top:14px;font-size:13px;color:#9aaabb;line-height:1.7;display:none}
+    .explanation.show{display:block;animation:fadeUp 0.3s ease both}
+    .explanation strong{color:var(--text)}
+    /* SUBMIT BUTTON */
+    .btn-submit{width:100%;padding:14px;background:linear-gradient(135deg,#ff4d6d,#cc0030);color:#050810;font-family:'Share Tech Mono',monospace;font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;border:none;border-radius:8px;cursor:pointer;transition:all 0.25s;box-shadow:0 0 24px rgba(255,77,109,0.2);margin-top:8px}
+    .btn-submit:hover{box-shadow:0 0 44px rgba(255,77,109,0.4);transform:translateY(-1px)}
+    .btn-submit:disabled{opacity:0.5;cursor:not-allowed;transform:none}
+    /* PENALTY NOTICE */
+    .penalty-notice{background:rgba(255,77,109,0.08);border:1px solid rgba(255,77,109,0.2);border-radius:8px;padding:12px 16px;font-family:'Share Tech Mono',monospace;font-size:11px;color:#ff4d6d;margin-bottom:16px;display:none;text-align:center}
+    /* RESULTS */
+    .results-card{background:var(--card-bg);border:1px solid var(--cborder);border-radius:14px;padding:36px;text-align:center;animation:fadeUp 0.5s ease both}
+    .score-circle{width:110px;height:110px;border-radius:50%;border:3px solid var(--c);display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto 20px;background:var(--cbg)}
+    .score-num{font-size:32px;font-weight:900;color:var(--c)}
+    .score-denom{font-size:13px;color:var(--muted)}
+    .result-title{font-size:22px;font-weight:800;margin-bottom:8px}
+    .result-sub{font-size:14px;color:#8899bb;margin-bottom:6px}
+    .lives-penalty{font-family:'Share Tech Mono',monospace;font-size:11px;color:#ff4d6d;margin-bottom:20px}
+    .level-badge{display:inline-block;font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:2px;padding:6px 16px;border-radius:3px;margin-bottom:24px;text-transform:uppercase}
+    .result-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+    .btn-dash{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;border-radius:6px;font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:1px;text-decoration:none;text-transform:uppercase;background:linear-gradient(135deg,#ff4d6d,#cc0030);color:#050810;font-weight:700;box-shadow:0 0 20px rgba(255,77,109,0.2);transition:all 0.25s}
+    .btn-dash:hover{box-shadow:0 0 36px rgba(255,77,109,0.4);transform:translateY(-1px)}
+    .btn-retry{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;border-radius:6px;font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:1px;text-decoration:none;text-transform:uppercase;background:transparent;color:var(--text);border:1px solid var(--border);transition:all 0.2s;cursor:pointer}
+    .btn-retry:hover{border-color:rgba(255,255,255,0.2)}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+    @media(max-width:768px){nav{padding:0 20px}.nav-link{display:none}.profile-name{display:none}.lives-bar{padding:10px 20px}}
+  </style>
+</head>
+<body>
+<div class="glow-orb one"></div>
+<nav>
+  <a href="index.html" class="nav-logo"><span class="shield"></span>TRI<span style="color:var(--accent2)">SECURE</span></a>
+  <div class="nav-links">
+    <a href="index.html" class="nav-link">Home</a>
+    <a href="attacks.html" class="nav-link">Attacks</a>
+    <a href="phishing-formation.html" class="nav-link">Formation</a>
+    <a href="phishing-simulation.html" class="nav-link">Simulation</a>
+    <a href="phishing-quiz.html" class="nav-link active">Quiz <span class="nav-badge">PHISHING</span></a>
+    <div class="nav-profile" onclick="toggleMenu()">
+      <div class="profile-avatar">U</div>
+      <span class="profile-name">Profile</span>
+      <span class="profile-caret">▼</span>
+      <div class="profile-dropdown">
+        <a href="dashboard.html" class="dropdown-item">📊 Dashboard</a>
+        <a href="#" class="dropdown-item">⚙️ Settings</a>
+        <div class="dropdown-divider"></div>
+        <a href="login.html" class="dropdown-item logout">🚪 Logout</a>
+      </div>
+    </div>
+  </div>
+</nav>
+<div class="lives-bar">
+  <div class="lives-left">
+    <span class="lives-label">LIVES</span>
+    <div class="hearts" id="hearts">
+      <span class="heart">❤️</span><span class="heart">❤️</span><span class="heart">❤️</span>
+    </div>
+  </div>
+  <button class="back-to-sim" onclick="goBackToSim()">← Back to Simulation</button>
+</div>
+<div class="page">
+  <div class="quiz-header">
+    <p class="quiz-tag">// PHISHING Quiz</p>
+    <h1 class="quiz-title">Test Your Knowledge</h1>
+    <p class="quiz-sub">5 questions — answer them all then submit. You have 3 lives — going back costs 1 life.</p>
+  </div>
+  <div class="penalty-notice" id="penaltyNotice">⚠ You used a life to go back. Lives remaining: <span id="livesLeft">3</span> — This reduces your final score.</div>
+  <div class="q-progress">
+    <span class="qp-label">Progress</span>
+    <div class="qp-bar"><div class="qp-fill" id="qpFill" style="width:0%"></div></div>
+    <span class="qp-count" id="qpCount">0 / 5</span>
+  </div>
+  <div id="quizArea"></div>
+  <div id="resultsArea" style="display:none"></div>
+</div>
+<script>
+  const QUESTIONS = [{'q': "You receive an email from 'paypa1-support.com' saying your account is suspended. What is the first red flag?", 'opts': ['The email has a logo', 'The email mentions your account', 'The sender domain is fake — paypa1 not paypal', 'The email is in English'], 'correct': 2, 'explain': 'A fake domain (paypa1 instead of paypal) is the clearest red flag. Always check the actual email address — not just the display name.'}, {'q': "A phishing email says 'Act within 24 hours or your account is deleted forever.' Why do attackers use this tactic?", 'opts': ['To make the email look official', 'To create urgency and panic so you act without thinking', 'Because it is true', 'To test your patience'], 'correct': 1, 'explain': 'Urgency stops you from thinking carefully. Real companies give you reasonable time and never threaten immediate permanent deletion.'}, {'q': 'What should you do if you receive a suspicious email from your bank?', 'opts': ['Click the link to verify it is real', 'Reply to the email asking if it is legitimate', "Open a new browser tab and type your bank's address manually", 'Forward it to your friends'], 'correct': 2, 'explain': 'Always go directly to the website by typing it yourself. Never use links from emails — even ones that look real.'}, {'q': "What is 'spear phishing'?", 'opts': ['A type of fishing sport', 'A phishing attack targeted at a specific person using personal details', 'A phishing attack that uses images', 'Phishing via social media only'], 'correct': 1, 'explain': 'Spear phishing is highly targeted — attackers research their victim and craft a personalized email that is much harder to detect.'}, {'q': 'Which of these would a legitimate company NEVER do in an email?', 'opts': ['Send you a newsletter', 'Ask for your password or PIN', 'Confirm your order', 'Tell you about a sale'], 'correct': 1, 'explain': 'No legitimate company will ever ask for your password by email. This is always a sign of a phishing attempt.'}];
+  const TOTAL = QUESTIONS.length;
+  let answers = new Array(TOTAL).fill(null);
+  let lives = 3;
+  let livesUsed = 0;
+  let submitted = false;
+
+  function toggleMenu(){document.querySelector('.nav-profile').classList.toggle('open')}
+  document.addEventListener('click',e=>{const p=document.querySelector('.nav-profile');if(p&&!p.contains(e.target))p.classList.remove('open')});
+
+  function goBackToSim(){
+    if(submitted)return;
+    if(lives<=0){alert('No lives remaining! You cannot go back to the simulation.');return;}
+    if(!confirm('Going back to the simulation costs 1 life and will reduce your score. Continue?'))return;
+    lives--;livesUsed++;
+    updateHearts();
+    document.getElementById('livesLeft').textContent=lives;
+    document.getElementById('penaltyNotice').style.display='block';
+    window.location.href='phishing-simulation.html';
+  }
+
+  function updateHearts(){
+    const hearts=document.querySelectorAll('.heart');
+    hearts.forEach((h,i)=>{h.classList.toggle('lost',i>=lives);});
+  }
+
+  function renderQuiz(){
+    const area=document.getElementById('quizArea');
+    let html='';
+    QUESTIONS.forEach((q,qi)=>{
+      const letters=['A','B','C','D'];
+      let optsHtml='';
+      q.opts.forEach((o,oi)=>{
+        optsHtml+=`<div class="option" id="opt_${qi}_${oi}" onclick="selectAnswer(${qi},${oi})"><span class="opt-letter">${letters[oi]}</span>${o}</div>`;
+      });
+      html+=`<div class="q-card" id="qcard_${qi}">
+        <div class="q-num">// Question ${qi+1} of ${TOTAL}</div>
+        <div class="q-text">${q.q}</div>
+        <div class="options">${optsHtml}</div>
+        <div class="explanation" id="exp_${qi}"></div>
+      </div>`;
+    });
+    html+=`<button class="btn-submit" id="submitBtn" onclick="submitQuiz()">Submit Quiz →</button>`;
+    area.innerHTML=html;
+  }
+
+  function selectAnswer(qi,oi){
+    if(submitted)return;
+    answers[qi]=oi;
+    document.querySelectorAll(`[id^="opt_${qi}_"]`).forEach(el=>el.classList.remove('selected'));
+    document.getElementById(`opt_${qi}_${oi}`).classList.add('selected');
+    const answered=answers.filter(a=>a!==null).length;
+    const pct=Math.round(answered/TOTAL*100);
+    document.getElementById('qpFill').style.width=pct+'%';
+    document.getElementById('qpCount').textContent=answered+' / '+TOTAL;
+  }
+
+  function submitQuiz(){
+    const unanswered=answers.filter(a=>a===null).length;
+    if(unanswered>0){alert('Please answer all '+unanswered+' remaining question(s) before submitting.');return;}
+    submitted=true;
+    document.getElementById('submitBtn').disabled=true;
+    let score=0;
+    QUESTIONS.forEach((q,qi)=>{
+      const userAns=answers[qi];
+      const correct=q.correct;
+      const opts=document.querySelectorAll(`[id^="opt_${qi}_"]`);
+      opts.forEach(o=>o.classList.add('disabled'));
+      document.getElementById(`opt_${qi}_${userAns}`).classList.add(userAns===correct?'correct':'wrong');
+      if(userAns!==correct)document.getElementById(`opt_${qi}_${correct}`).classList.add('correct');
+      const expEl=document.getElementById(`exp_${qi}`);
+      expEl.innerHTML=`<strong>${userAns===correct?'✓ Correct!':'✗ Incorrect.'}</strong> ${q.explain}`;
+      expEl.classList.add('show');
+      if(userAns===correct)score++;
+    });
+    // Apply lives penalty: each life lost = -0.5 points (max penalty = -1.5)
+    const penalty=livesUsed*0.5;
+    const finalScore=Math.max(0,score-penalty);
+    setTimeout(()=>showResults(score,finalScore),800);
+  }
+
+  function showResults(rawScore,finalScore){
+    const pct=Math.round(finalScore/TOTAL*100);
+    let level,levelColor,levelBg,message;
+    if(pct>=80){level='Expert';levelColor='#00ff99';levelBg='rgba(0,255,153,0.1)';message='Outstanding! You have an excellent understanding of this attack.'}
+    else if(pct>=60){level='Intermediate';levelColor='#00c8ff';levelBg='rgba(0,200,255,0.1)';message='Good work! You understand the basics. Review the formation to strengthen your knowledge.'}
+    else{level='Beginner';levelColor='#ffb800';levelBg='rgba(255,184,0,0.1)';message='Keep going! We recommend re-reading the formation and trying the simulation again.'}
+    const penaltyHtml=livesUsed>0?`<div class="lives-penalty">-${livesUsed*0.5} point(s) penalty for going back ${livesUsed} time(s)</div>`:'';
+    document.getElementById('resultsArea').innerHTML=`
+      <div class="results-card">
+        <div class="score-circle"><div class="score-num">${Math.round(finalScore)}</div><div class="score-denom">/ ${TOTAL}</div></div>
+        <h2 class="result-title">${pct>=80?'🎉 Excellent!':pct>=60?'👍 Good job!':'📚 Keep learning!'}</h2>
+        <p class="result-sub">${message}</p>
+        ${penaltyHtml}
+        <div class="level-badge" style="color:${levelColor};background:${levelBg};border:1px solid ${levelColor}">Level: ${level}</div>
+        <div class="result-btns">
+          <a href="dashboard.html" class="btn-dash">📊 View Dashboard</a>
+          <button class="btn-retry" onclick="location.reload()">↺ Try Again</button>
+        </div>
+      </div>`;
+    document.getElementById('resultsArea').style.display='block';
+    document.getElementById('resultsArea').scrollIntoView({behavior:'smooth'});
+    // Save to localStorage
+    const pr=JSON.parse(localStorage.getItem('tsProgress')||'{}');
+    if(!pr['phishing'])pr['phishing']=[];
+    pr['phishing'].quiz=true;
+    pr['phishing'].score=pct;
+    pr['phishing'].level=level;
+    pr['phishing'].livesUsed=livesUsed;
+    localStorage.setItem('tsProgress',JSON.stringify(pr));
+    // POST to API if available
+    const token=localStorage.getItem('token');
+    if(token){
+      fetch('/api/scores',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({attackType:'phishing',score:pct,totalQuestions:TOTAL,livesUsed:livesUsed})}).catch(()=>{});
+    }
+  }
+
+  renderQuiz();
+</script>
+</body>
+</html>

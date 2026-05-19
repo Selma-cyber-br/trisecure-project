@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="../js/plan.js"></script>
+  <!-- Auth Guard -->
+  <script>
+    (function(){
+      var token = localStorage.getItem('token');
+      if(!token){
+        localStorage.setItem('redirectAfterLogin', window.location.href);
+        window.location.replace('login.html');
+      }
+    })();
+  </script>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TriSecure — Choose Your Training</title>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Outfit:wght@300;400;600;700;900&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #050810; --surface: #0a0f1e; --border: #111827;
+      --grid: rgba(0,200,255,0.03); --accent: #00c8ff;
+      --accent2: #ff4d6d; --accent3: #00ff99;
+      --text: #e4e9f5; --muted: #4a5568; --card-bg: #0d1525;
+    }
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { background:var(--bg); color:var(--text); font-family:'Outfit',sans-serif; min-height:100vh; overflow-x:hidden; }
+    body::before { content:''; position:fixed; inset:0; background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px); background-size:48px 48px; pointer-events:none; z-index:0; }
+    .glow-orb { position:fixed; border-radius:50%; filter:blur(120px); pointer-events:none; z-index:0; opacity:0.18; }
+    .glow-orb.one { width:600px; height:600px; background:var(--accent); top:-200px; left:-100px; }
+    .glow-orb.two { width:500px; height:500px; background:var(--accent2); bottom:-150px; right:-100px; }
+
+    /* NAVBAR — identical to index.html */
+    nav { position:fixed; top:0; left:0; right:0; z-index:100; display:flex; align-items:center; justify-content:space-between; padding:0 40px; height:64px; background:rgba(5,8,16,0.92); backdrop-filter:blur(16px); border-bottom:1px solid var(--border); }
+    .nav-logo { font-family:'Share Tech Mono',monospace; font-size:18px; color:var(--accent); letter-spacing:2px; text-decoration:none; display:flex; align-items:center; gap:10px; white-space:nowrap; padding-right:24px; border-right:1px solid var(--border); margin-right:8px; }
+    .nav-logo .shield { width:24px; height:24px; background:linear-gradient(135deg,var(--accent),var(--accent2)); clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%); display:inline-block; flex-shrink:0; }
+    .nav-links { display:flex; align-items:center; gap:2px; flex:1; }
+    .nav-link { font-family:'Share Tech Mono',monospace; font-size:12px; letter-spacing:0.5px; color:var(--muted); text-decoration:none; padding:8px 14px; border-radius:5px; transition:all 0.2s; white-space:nowrap; }
+    .nav-link:hover { color:var(--text); background:rgba(255,255,255,0.05); }
+    .nav-link.active { color:var(--accent); background:rgba(0,200,255,0.08); }
+    .nav-profile { position:relative; display:flex; align-items:center; gap:8px; padding:6px 12px; border-radius:5px; cursor:pointer; margin-left:auto; border:1px solid var(--border); background:var(--surface); transition:all 0.2s; user-select:none; }
+    .nav-profile:hover { border-color:rgba(0,200,255,0.3); background:var(--card-bg); }
+    .profile-avatar { width:26px; height:26px; border-radius:50%; background:linear-gradient(135deg,var(--accent),var(--accent2)); display:flex; align-items:center; justify-content:center; font-family:'Share Tech Mono',monospace; font-size:11px; font-weight:700; color:#050810; flex-shrink:0; }
+    .profile-name { font-family:'Share Tech Mono',monospace; font-size:12px; color:var(--text); }
+    .profile-caret { font-size:8px; color:var(--muted); transition:transform 0.2s; }
+    .nav-profile.open .profile-caret { transform:rotate(180deg); }
+    .profile-dropdown { position:absolute; top:calc(100% + 8px); right:0; min-width:180px; background:var(--card-bg); border:1px solid var(--border); border-radius:8px; overflow:hidden; box-shadow:0 16px 40px rgba(0,0,0,0.5); opacity:0; pointer-events:none; transform:translateY(-8px); transition:all 0.2s; }
+    .nav-profile.open .profile-dropdown { opacity:1; pointer-events:all; transform:translateY(0); }
+    .dropdown-item { display:block; padding:11px 16px; font-family:'Share Tech Mono',monospace; font-size:11px; color:var(--text); text-decoration:none; transition:background 0.15s; }
+    .dropdown-item:hover { background:rgba(255,255,255,0.05); }
+    .dropdown-item.logout { color:var(--accent2); }
+    .dropdown-divider { height:1px; background:var(--border); margin:4px 0; }
+
+    /* PAGE */
+    .page { position:relative; z-index:1; padding-top:64px; }
+
+    /* HEADER */
+    .header { padding:64px 24px 48px; text-align:center; max-width:700px; margin:0 auto; }
+    .header-tag { font-family:'Share Tech Mono',monospace; font-size:10px; letter-spacing:4px; color:var(--accent); text-transform:uppercase; margin-bottom:16px; animation:fadeUp 0.5s ease both; }
+    .header h1 { font-size:clamp(32px,6vw,56px); font-weight:900; letter-spacing:-1px; line-height:1.1; margin-bottom:16px; animation:fadeUp 0.5s 0.1s ease both; }
+    .header h1 span { background:linear-gradient(90deg,var(--accent),var(--accent2)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+    .header-sub { font-size:16px; color:#8899bb; line-height:1.7; animation:fadeUp 0.5s 0.2s ease both; }
+
+    /* CARDS GRID */
+    .cards-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:24px; max-width:1060px; margin:0 auto; padding:0 24px 80px; }
+
+    /* ATTACK CARD */
+    .attack-card { position:relative; background:var(--card-bg); border:1px solid var(--border); border-radius:16px; overflow:hidden; text-decoration:none; color:inherit; display:flex; flex-direction:column; transition:all 0.3s ease; animation:fadeUp 0.6s ease both; }
+    .attack-card:nth-child(1) { animation-delay:0.3s; }
+    .attack-card:nth-child(2) { animation-delay:0.4s; }
+    .attack-card:nth-child(3) { animation-delay:0.5s; }
+    .attack-card:hover { transform:translateY(-8px); box-shadow:0 32px 64px rgba(0,0,0,0.5); border-color:var(--c); }
+
+    .card-top-bar { height:3px; background:var(--c); }
+    .card-head { padding:28px 28px 0; display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+    .card-icon-box { width:60px; height:60px; border-radius:14px; background:var(--c-bg); border:1px solid var(--c-border); display:flex; align-items:center; justify-content:center; font-size:28px; flex-shrink:0; transition:transform 0.3s; }
+    .attack-card:hover .card-icon-box { transform:scale(1.1) rotate(-4deg); }
+    .card-badges { display:flex; flex-direction:column; align-items:flex-end; gap:6px; }
+    .badge { font-family:'Share Tech Mono',monospace; font-size:9px; letter-spacing:2px; padding:4px 10px; border-radius:3px; text-transform:uppercase; }
+    .badge-type { background:var(--c-bg); color:var(--c); border:1px solid var(--c-border); }
+    .badge-level { background:rgba(255,255,255,0.04); color:var(--muted); border:1px solid var(--border); }
+
+    .card-body { padding:20px 28px; flex:1; }
+    .card-title { font-size:22px; font-weight:800; margin-bottom:10px; letter-spacing:-0.3px; }
+    .card-desc { font-size:13px; color:#8899bb; line-height:1.8; margin-bottom:20px; }
+    .learn-list { display:flex; flex-direction:column; gap:8px; }
+    .learn-item { display:flex; align-items:center; gap:10px; font-size:13px; color:#8899bb; }
+    .learn-dot { width:6px; height:6px; border-radius:50%; background:var(--c); flex-shrink:0; opacity:0.7; }
+
+    .card-cta { margin:0 28px 28px; padding:13px 20px; background:var(--c-bg); border:1px solid var(--c-border); border-radius:8px; display:flex; align-items:center; justify-content:space-between; font-family:'Share Tech Mono',monospace; font-size:11px; letter-spacing:1px; color:var(--c); text-transform:uppercase; transition:all 0.25s; }
+    .attack-card:hover .card-cta { background:var(--c); color:#050810; }
+    .cta-arrow { transition:transform 0.25s; }
+    .attack-card:hover .cta-arrow { transform:translateX(5px); }
+
+    /* INFO ROW */
+    .info-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:16px; max-width:1060px; margin:0 auto; padding:0 24px 60px; }
+    .info-card { background:var(--card-bg); border:1px solid var(--border); border-radius:10px; padding:20px 22px; display:flex; align-items:center; gap:14px; }
+    .info-icon { font-size:24px; flex-shrink:0; }
+    .info-title { font-size:13px; font-weight:700; margin-bottom:3px; }
+    .info-text { font-size:12px; color:var(--muted); line-height:1.5; }
+
+    @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+    @media(max-width:768px) { nav{padding:0 20px} .nav-link{display:none} .profile-name{display:none} .cards-grid{grid-template-columns:1fr} }
+  </style>
+</head>
+<body>
+<div class="glow-orb one"></div>
+<div class="glow-orb two"></div>
+
+<nav>
+  <a href="index.html" class="nav-logo"><span class="shield"></span>TRI<span style="color:var(--accent2)">SECURE</span></a>
+  <div class="nav-links">
+    <a href="index.html" class="nav-link">Home</a>
+    <a href="attacks.html" class="nav-link active">Attacks</a>
+    <a href="xss-formation.html" class="nav-link">Formation</a>
+    <a href="xss-simulation.html" class="nav-link">Simulation</a>
+    <a href="xss-quiz.html" class="nav-link">Quiz</a>
+    <div class="nav-profile" onclick="toggleMenu()">
+      <div class="profile-avatar" id="avatarLetter">U</div>
+      <span class="profile-name" id="profileName">Profile</span>
+      <span class="profile-caret">▼</span>
+      <div class="profile-dropdown">
+        <a href="dashboard.html" class="dropdown-item">📊 Dashboard</a>
+        <a href="#" class="dropdown-item">⚙️ Settings</a>
+        <div class="dropdown-divider"></div>
+        <a href="login.html" class="dropdown-item logout" onclick="logout()">🚪 Logout</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div class="page">
+  <div class="header">
+    <p class="header-tag">// Choose your training module</p>
+    <h1>Three attacks.<br><span>One platform.</span></h1>
+    <p class="header-sub">Each module teaches you how a real attack works, lets you experience it safely, then tests your knowledge with a quiz. Start with any one.</p>
+  </div>
+
+  <div class="cards-grid">
+
+    <!-- XSS -->
+    <a href="xss-formation.html" class="attack-card" style="--c:#00c8ff;--c-bg:rgba(0,200,255,0.08);--c-border:rgba(0,200,255,0.2);">
+      <div class="card-top-bar"></div>
+      <div class="card-head">
+        <div class="card-icon-box">⚡</div>
+        <div class="card-badges">
+          <span class="badge badge-type">XSS</span>
+          <span class="badge badge-level">Intermediate</span>
+        </div>
+      </div>
+      <div class="card-body">
+        <h2 class="card-title">Cross-Site Scripting</h2>
+        <p class="card-desc">Learn how attackers inject malicious scripts into websites you trust — and how to spot it before it's too late.</p>
+        <div class="learn-list">
+          <div class="learn-item"><div class="learn-dot"></div>What XSS is and why it matters</div>
+          <div class="learn-item"><div class="learn-dot"></div>How session cookies get stolen</div>
+          <div class="learn-item"><div class="learn-dot"></div>Live interactive simulation</div>
+          <div class="learn-item"><div class="learn-dot"></div>5-question quiz with instant feedback</div>
+        </div>
+      </div>
+      <div class="card-cta"><span>Start Formation</span><span class="cta-arrow">→</span></div>
+    </a>
+
+    <!-- PHISHING -->
+    <a href="phishing-formation.html" class="attack-card" style="--c:#ff4d6d;--c-bg:rgba(255,77,109,0.08);--c-border:rgba(255,77,109,0.2);">
+      <div class="card-top-bar"></div>
+      <div class="card-head">
+        <div class="card-icon-box">🎣</div>
+        <div class="card-badges">
+          <span class="badge badge-type">Phishing</span>
+          <span class="badge badge-level">Beginner</span>
+        </div>
+      </div>
+      <div class="card-body">
+        <h2 class="card-title">Phishing Emails</h2>
+        <p class="card-desc">Discover how fake emails trick millions of people into giving away passwords, money, and personal data every day.</p>
+        <div class="learn-list">
+          <div class="learn-item"><div class="learn-dot"></div>How attackers craft convincing fake emails</div>
+          <div class="learn-item"><div class="learn-dot"></div>7 red flags to spot immediately</div>
+          <div class="learn-item"><div class="learn-dot"></div>Analyze a real fake email in simulation</div>
+          <div class="learn-item"><div class="learn-dot"></div>5-question quiz with instant feedback</div>
+        </div>
+      </div>
+      <div class="card-cta"><span>Start Formation</span><span class="cta-arrow">→</span></div>
+    </a>
+
+    <!-- SOCIAL ENGINEERING -->
+    <a href="social-formation.html" class="attack-card" style="--c:#00ff99;--c-bg:rgba(0,255,153,0.08);--c-border:rgba(0,255,153,0.2);">
+      <div class="card-top-bar"></div>
+      <div class="card-head">
+        <div class="card-icon-box">🎭</div>
+        <div class="card-badges">
+          <span class="badge badge-type">Social Eng.</span>
+          <span class="badge badge-level">Beginner</span>
+        </div>
+      </div>
+      <div class="card-body">
+        <h2 class="card-title">Social Engineering</h2>
+        <p class="card-desc">Understand how manipulators use psychology — urgency, trust, authority — to trick you without any technical hacking.</p>
+        <div class="learn-list">
+          <div class="learn-item"><div class="learn-dot"></div>The 6 manipulation tactics attackers use</div>
+          <div class="learn-item"><div class="learn-dot"></div>Real scenarios: phone calls, fake IT support</div>
+          <div class="learn-item"><div class="learn-dot"></div>Dialogue-based interactive simulation</div>
+          <div class="learn-item"><div class="learn-dot"></div>5-question quiz with instant feedback</div>
+        </div>
+      </div>
+      <div class="card-cta"><span>Start Formation</span><span class="cta-arrow">→</span></div>
+    </a>
+
+  </div>
+
+  <div class="info-row">
+    <div class="info-card"><span class="info-icon">⏱️</span><div><div class="info-title">~5 min per module</div><div class="info-text">Short enough for a break, long enough to actually learn something</div></div></div>
+    <div class="info-card"><span class="info-icon">❤️</span><div><div class="info-title">3 lives per quiz</div><div class="info-text">You can go back to re-read, but it costs you a life each time</div></div></div>
+    <div class="info-card"><span class="info-icon">📊</span><div><div class="info-title">Your progress is saved</div><div class="info-text">All scores and completions appear on your personal dashboard</div></div></div>
+    <div class="info-card"><span class="info-icon">🔓</span><div><div class="info-title">Start in any order</div><div class="info-text">Pick whichever attack interests you most — no set order required</div></div></div>
+  </div>
+</div>
+
+<script>
+  function toggleMenu() { document.querySelector('.nav-profile').classList.toggle('open'); }
+  document.addEventListener('click', e => { const p = document.querySelector('.nav-profile'); if (p && !p.contains(e.target)) p.classList.remove('open'); });
+  function logout() { localStorage.removeItem('token'); localStorage.removeItem('user'); window.location.href = 'login.html'; }
+  const user = JSON.parse(localStorage.getItem('user') || '{}');
+  if (user.username) { document.getElementById('profileName').textContent = user.username; document.getElementById('avatarLetter').textContent = user.username[0].toUpperCase(); }
+</script>
+</body>
+</html>

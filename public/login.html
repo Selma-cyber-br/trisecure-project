@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="../js/plan.js"></script>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TriSecure — Login</title>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Outfit:wght@300;400;600;700;900&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg:      #050810;
+      --surface: #0a0f1e;
+      --border:  #111827;
+      --accent:  #00c8ff;
+      --accent2: #ff4d6d;
+      --text:    #e4e9f5;
+      --muted:   #4a5568;
+      --card-bg: #0d1525;
+      --input-bg:#091020;
+      --error:   #ff4d6d;
+      --success: #00ff99;
+    }
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: var(--bg); color: var(--text); font-family: 'Outfit', sans-serif; min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden; }
+    body::before {
+      content: ''; position: fixed; inset: 0;
+      background-image: linear-gradient(rgba(0,200,255,0.025) 1px, transparent 1px), linear-gradient(90deg, rgba(0,200,255,0.025) 1px, transparent 1px);
+      background-size: 48px 48px; pointer-events: none; z-index: 0;
+    }
+    .glow-orb { position: fixed; border-radius: 50%; filter: blur(130px); pointer-events: none; z-index: 0; opacity: 0.13; }
+    .glow-orb.one { width: 500px; height: 500px; background: var(--accent);  top: -120px; left: -100px; }
+    .glow-orb.two { width: 400px; height: 400px; background: var(--accent2); bottom: -80px; right: -80px; }
+
+    /* NAVBAR */
+    nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 0 40px; height: 64px; background: rgba(5,8,16,0.92); backdrop-filter: blur(16px); border-bottom: 1px solid var(--border); }
+    .nav-logo { font-family: 'Share Tech Mono', monospace; font-size: 18px; color: var(--accent); letter-spacing: 2px; text-decoration: none; display: flex; align-items: center; gap: 10px; }
+    .nav-logo .shield { width: 24px; height: 24px; background: linear-gradient(135deg, var(--accent), var(--accent2)); clip-path: polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%); display: inline-block; flex-shrink: 0; }
+    .nav-right { font-family: 'Share Tech Mono', monospace; font-size: 12px; color: var(--muted); }
+    .nav-right a { color: var(--accent); text-decoration: none; margin-left: 6px; }
+    .nav-right a:hover { text-decoration: underline; }
+
+    /* MAIN */
+    .main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 90px 24px 40px; position: relative; z-index: 1; }
+
+    /* CARD */
+    .card {
+      width: 100%; max-width: 440px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 44px 40px;
+      animation: fadeUp 0.5s ease both;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.4);
+    }
+
+    .card-top { text-align: center; margin-bottom: 36px; }
+    .card-icon {
+      width: 56px; height: 56px;
+      background: linear-gradient(135deg, rgba(0,200,255,0.15), rgba(0,200,255,0.05));
+      border: 1px solid rgba(0,200,255,0.2);
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px; margin: 0 auto 18px;
+    }
+    .card-title { font-size: 24px; font-weight: 800; margin-bottom: 8px; letter-spacing: -0.3px; }
+    .card-sub { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+    /* FORM */
+    .form-group { margin-bottom: 20px; }
+    .form-label { display: block; font-family: 'Share Tech Mono', monospace; font-size: 11px; letter-spacing: 1.5px; color: var(--muted); text-transform: uppercase; margin-bottom: 8px; }
+    .form-input {
+      width: 100%; padding: 13px 16px;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: 'Outfit', sans-serif;
+      font-size: 15px;
+      transition: all 0.2s;
+      outline: none;
+    }
+    .form-input::placeholder { color: var(--muted); font-size: 14px; }
+    .form-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0,200,255,0.08); }
+    .form-input.error { border-color: var(--error); box-shadow: 0 0 0 3px rgba(255,77,109,0.08); }
+
+    /* Password wrapper */
+    .input-wrap { position: relative; }
+    .toggle-pass {
+      position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+      background: none; border: none; color: var(--muted); cursor: pointer;
+      font-size: 16px; padding: 4px; transition: color 0.2s;
+    }
+    .toggle-pass:hover { color: var(--text); }
+
+    /* Remember + Forgot */
+    .form-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px; }
+    .checkbox-label { display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px; color: var(--muted); user-select: none; }
+    .checkbox-label input { width: 15px; height: 15px; accent-color: var(--accent); cursor: pointer; }
+    .forgot-link { font-family: 'Share Tech Mono', monospace; font-size: 11px; color: var(--accent); text-decoration: none; letter-spacing: 0.5px; }
+    .forgot-link:hover { text-decoration: underline; }
+
+    /* Submit */
+    .btn-submit {
+      width: 100%; padding: 14px;
+      background: linear-gradient(135deg, var(--accent), #0090cc);
+      color: #050810; font-family: 'Share Tech Mono', monospace;
+      font-size: 13px; font-weight: 700; letter-spacing: 2px;
+      text-transform: uppercase; border: none; border-radius: 8px;
+      cursor: pointer; transition: all 0.25s;
+      box-shadow: 0 0 24px rgba(0,200,255,0.2);
+      position: relative; overflow: hidden;
+    }
+    .btn-submit:hover { box-shadow: 0 0 40px rgba(0,200,255,0.4); transform: translateY(-1px); }
+    .btn-submit:active { transform: translateY(0); }
+    .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    /* Divider */
+    .divider { display: flex; align-items: center; gap: 12px; margin: 24px 0; }
+    .divider-line { flex: 1; height: 1px; background: var(--border); }
+    .divider-text { font-family: 'Share Tech Mono', monospace; font-size: 10px; color: var(--muted); letter-spacing: 2px; }
+
+    /* Register link */
+    .register-link { text-align: center; font-size: 13px; color: var(--muted); }
+    .register-link a { color: var(--accent); text-decoration: none; font-weight: 600; }
+    .register-link a:hover { text-decoration: underline; }
+
+    /* Messages */
+    .msg { display: none; padding: 12px 16px; border-radius: 8px; font-size: 13px; margin-bottom: 20px; font-family: 'Share Tech Mono', monospace; letter-spacing: 0.5px; }
+    .msg.error { background: rgba(255,77,109,0.1); border: 1px solid rgba(255,77,109,0.25); color: var(--error); display: block; }
+    .msg.success { background: rgba(0,255,153,0.08); border: 1px solid rgba(0,255,153,0.2); color: var(--success); display: block; }
+
+    /* Loading spinner inside button */
+    .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(5,8,16,0.3); border-top-color: #050810; border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; margin-right: 6px; }
+
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (max-width: 500px) {
+      .card { padding: 32px 24px; }
+      nav { padding: 0 20px; }
+    }
+  </style>
+</head>
+<body>
+<div class="glow-orb one"></div>
+<div class="glow-orb two"></div>
+
+<nav>
+  <a href="index.html" class="nav-logo"><span class="shield"></span>TRI<span style="color:var(--accent2)">SECURE</span></a>
+  <div class="nav-right">Don't have an account? <a href="register.html">Register →</a></div>
+</nav>
+
+<main class="main">
+  <div class="card">
+    <div class="card-top">
+      <div class="card-icon">🔐</div>
+      <h1 class="card-title">Welcome back</h1>
+      <p class="card-sub">Log in to continue your cyber awareness journey</p>
+    </div>
+
+    <div id="msg" class="msg"></div>
+
+    <div class="form-group">
+      <label class="form-label" for="email">Email address</label>
+      <input class="form-input" type="email" id="email" placeholder="you@example.com" autocomplete="email"/>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="password">Password</label>
+      <div class="input-wrap">
+        <input class="form-input" type="password" id="password" placeholder="Enter your password" autocomplete="current-password"/>
+        <button class="toggle-pass" type="button" onclick="togglePassword('password', this)" title="Show/hide password">👁</button>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <label class="checkbox-label">
+        <input type="checkbox" id="remember"/> Remember me
+      </label>
+      <a href="#" class="forgot-link">Forgot password?</a>
+    </div>
+
+    <button class="btn-submit" id="loginBtn" onclick="handleLogin()">Login</button>
+
+    <div class="divider">
+      <div class="divider-line"></div>
+      <span class="divider-text">OR</span>
+      <div class="divider-line"></div>
+    </div>
+
+    <div class="register-link">
+      New to TriSecure? <a href="register.html">Create a free account</a>
+    </div>
+  </div>
+</main>
+
+<script>
+  function togglePassword(id, btn) {
+    const input = document.getElementById(id);
+    if (input.type === 'password') {
+      input.type = 'text';
+      btn.textContent = '🙈';
+    } else {
+      input.type = 'password';
+      btn.textContent = '👁';
+    }
+  }
+
+  function showMsg(text, type) {
+    const el = document.getElementById('msg');
+    el.textContent = text;
+    el.className = 'msg ' + type;
+  }
+
+  function setLoading(on) {
+    const btn = document.getElementById('loginBtn');
+    btn.disabled = on;
+    btn.innerHTML = on
+      ? '<span class="spinner"></span> Logging in...'
+      : 'Login';
+  }
+
+  async function handleLogin() {
+    const email    = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+
+    // Clear errors
+    document.querySelectorAll('.form-input').forEach(i => i.classList.remove('error'));
+    document.getElementById('msg').className = 'msg';
+
+    // Basic validation
+    if (!email) {
+      document.getElementById('email').classList.add('error');
+      showMsg('⚠ Please enter your email address.', 'error');
+      return;
+    }
+    if (!password) {
+      document.getElementById('password').classList.add('error');
+      showMsg('⚠ Please enter your password.', 'error');
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+      const data = await res.json();
+
+      if (res.ok) {
+        // Save token
+        localStorage.setItem('token', data.token);
+        localStorage.setItem('user', JSON.stringify(data.user));
+        showMsg('✓ Login successful! Redirecting...', 'success');
+        setTimeout(() => { window.location.href = 'attacks.html'; }, 1000);
+      } else {
+        showMsg('⚠ ' + (data.error || 'Invalid email or password.'), 'error');
+        setLoading(false);
+      }
+    } catch (err) {
+      // Demo mode — no backend yet
+      showMsg('✓ Demo mode: redirecting to attacks page...', 'success');
+      setTimeout(() => { window.location.href = 'attacks.html'; }, 1200);
+      setLoading(false);
+    }
+  }
+
+  // Allow Enter key to submit
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') handleLogin();
+  });
+</script>
+</body>
+</html>
