@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="../js/plan.js"></script>
+  <!-- Auth Guard -->
+  <script>
+    (function(){
+      var token = localStorage.getItem('token');
+      if(!token){
+        localStorage.setItem('redirectAfterLogin', window.location.href);
+        window.location.replace('login.html');
+      }
+    })();
+  </script>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TriSecure — Phishing Formation</title>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Outfit:wght@300;400;600;700;900&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg:#050810; --surface:#0a0f1e; --border:#111827;
+      --grid:rgba(0,200,255,0.03); --accent:#00c8ff;
+      --accent2:#ff4d6d; --accent3:#00ff99;
+      --text:#e4e9f5; --muted:#4a5568; --card-bg:#0d1525;
+      --c:#ff4d6d; --cbg:rgba(255,77,109,0.08); --cborder:rgba(255,77,109,0.2);
+    }
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;min-height:100vh;overflow-x:hidden}
+    body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:48px 48px;pointer-events:none;z-index:0}
+    .glow-orb{position:fixed;border-radius:50%;filter:blur(120px);pointer-events:none;z-index:0;opacity:0.15}
+    .glow-orb.one{width:600px;height:600px;background:var(--c);top:-200px;right:-100px}
+    /* NAVBAR */
+    nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 40px;height:64px;background:rgba(5,8,16,0.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
+    .nav-logo{font-family:'Share Tech Mono',monospace;font-size:18px;color:var(--accent);letter-spacing:2px;text-decoration:none;display:flex;align-items:center;gap:10px;white-space:nowrap;padding-right:24px;border-right:1px solid var(--border);margin-right:8px}
+    .nav-logo .shield{width:24px;height:24px;background:linear-gradient(135deg,var(--accent),var(--accent2));clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);display:inline-block;flex-shrink:0}
+    .nav-links{display:flex;align-items:center;gap:2px;flex:1}
+    .nav-link{font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--muted);text-decoration:none;padding:8px 14px;border-radius:5px;transition:all 0.2s;white-space:nowrap}
+    .nav-link:hover{color:var(--text);background:rgba(255,255,255,0.05)}
+    .nav-link.active{color:var(--c);background:var(--cbg)}
+    .nav-badge{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:2px;background:rgba(255,77,109,0.1);color:var(--c);border:1px solid var(--cborder);border-radius:3px;padding:3px 8px;margin-left:4px}
+    .nav-profile{position:relative;display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:5px;cursor:pointer;margin-left:auto;border:1px solid var(--border);background:var(--surface);transition:all 0.2s;user-select:none}
+    .nav-profile:hover{border-color:var(--cborder);background:var(--card-bg)}
+    .profile-avatar{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-family:'Share Tech Mono',monospace;font-size:11px;font-weight:700;color:#050810;flex-shrink:0}
+    .profile-name{font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--text)}
+    .profile-caret{font-size:8px;color:var(--muted);transition:transform 0.2s}
+    .nav-profile.open .profile-caret{transform:rotate(180deg)}
+    .profile-dropdown{position:absolute;top:calc(100% + 8px);right:0;min-width:180px;background:var(--card-bg);border:1px solid var(--border);border-radius:8px;overflow:hidden;box-shadow:0 16px 40px rgba(0,0,0,0.5);opacity:0;pointer-events:none;transform:translateY(-8px);transition:all 0.2s}
+    .nav-profile.open .profile-dropdown{opacity:1;pointer-events:all;transform:translateY(0)}
+    .dropdown-item{display:block;padding:11px 16px;font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--text);text-decoration:none;transition:background 0.15s}
+    .dropdown-item:hover{background:rgba(255,255,255,0.05)}
+    .dropdown-item.logout{color:var(--accent2)}
+    .dropdown-divider{height:1px;background:var(--border);margin:4px 0}
+    /* LAYOUT */
+    .page{position:relative;z-index:1;padding-top:64px;display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+    .sidebar{position:sticky;top:64px;height:calc(100vh - 64px);overflow-y:auto;border-right:1px solid var(--border);padding:24px 16px;background:rgba(5,8,16,0.7);backdrop-filter:blur(8px)}
+    .sb-label{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-bottom:12px}
+    .sl{font-size:12px;color:var(--muted);padding:8px 10px;border-radius:6px;transition:all 0.2s;display:flex;align-items:center;gap:8px;cursor:pointer;border:none;background:none;width:100%;text-align:left;margin-bottom:3px}
+    .sl:hover{color:var(--text);background:rgba(255,255,255,0.04)}
+    .sl.active{color:var(--c);background:var(--cbg)}
+    .dot{width:6px;height:6px;border-radius:50%;background:var(--border);flex-shrink:0;transition:background 0.2s}
+    .sl.active .dot{background:var(--c)}
+    .sb-divider{height:1px;background:var(--border);margin:16px 0}
+    .sb-progress{background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:14px}
+    .sbp-label{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--muted);margin-bottom:8px}
+    .sbp-bar{height:4px;background:var(--border);border-radius:2px;overflow:hidden;margin-bottom:6px}
+    .sbp-fill{height:100%;background:var(--c);border-radius:2px;width:0%;transition:width 0.6s}
+    .sbp-pct{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--c)}
+    .sb-btn{display:flex;align-items:center;justify-content:center;padding:10px;background:linear-gradient(135deg,#ff4d6d,#cc0030);color:#050810;font-family:'Share Tech Mono',monospace;font-size:11px;font-weight:700;letter-spacing:1px;text-decoration:none;border-radius:6px;margin-top:14px;transition:all 0.25s;box-shadow:0 0 20px rgba(255,77,109,0.2)}
+    .sb-btn:hover{box-shadow:0 0 36px rgba(255,77,109,0.4);transform:translateY(-1px)}
+    /* CONTENT */
+    .content{padding:40px 48px 80px;max-width:800px}
+    /* HERO BANNER */
+    .f-hero{background:var(--cbg);border:1px solid var(--cborder);border-radius:14px;padding:32px 36px;margin-bottom:48px;display:flex;align-items:center;gap:24px;animation:fadeUp 0.5s ease both}
+    .fh-icon{font-size:48px;flex-shrink:0}
+    .fh-tag{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--c);text-transform:uppercase;margin-bottom:8px}
+    .fh-title{font-size:26px;font-weight:900;letter-spacing:-0.5px;margin-bottom:8px}
+    .fh-sub{font-size:13px;color:#8899bb;line-height:1.7}
+    .fh-chips{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+    .chip{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted);background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:3px;padding:3px 10px}
+    /* SECTIONS */
+    .section{margin-bottom:48px;scroll-margin-top:80px;animation:fadeUp 0.5s ease both}
+    .sec-num{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:3px;color:var(--c);text-transform:uppercase;margin-bottom:8px}
+    .sec-title{font-size:22px;font-weight:800;margin-bottom:16px;letter-spacing:-0.3px}
+    .st{font-size:15px;color:#9aaabb;line-height:1.85;margin-bottom:14px}
+    .st strong{color:var(--text)}
+    .st2{font-size:13px;color:#8899bb;line-height:1.7}
+    .st2 strong{color:var(--text)}
+    /* CALLOUTS */
+    .callout{border-radius:10px;padding:16px 20px;margin:18px 0;display:flex;gap:14px;align-items:flex-start}
+    .callout.info{background:rgba(0,200,255,0.06);border:1px solid rgba(0,200,255,0.15)}
+    .callout.warning{background:rgba(255,77,109,0.06);border:1px solid rgba(255,77,109,0.15)}
+    .callout.tip{background:rgba(0,255,153,0.06);border:1px solid rgba(0,255,153,0.15)}
+    .ci{font-size:18px;flex-shrink:0;margin-top:1px}
+    .ct{font-size:13px;line-height:1.75;color:#9aaabb}
+    .ct strong{color:var(--text)}
+    /* CARD GRID */
+    .card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:18px 0}
+    .gc{background:var(--card-bg);border:1px solid var(--border);border-radius:10px;padding:18px;transition:border-color 0.2s}
+    .gc:hover{border-color:var(--cborder)}
+    .gi{font-size:22px;margin-bottom:8px}
+    .gt{font-size:13px;font-weight:700;margin-bottom:6px}
+    .gd{font-size:12px;color:var(--muted);line-height:1.6}
+    /* STEP LIST */
+    .step-list{display:flex;flex-direction:column;gap:14px;margin:18px 0}
+    .si{display:flex;gap:14px;align-items:flex-start}
+    .sn{min-width:30px;height:30px;border-radius:50%;background:var(--cbg);border:1px solid var(--cborder);display:flex;align-items:center;justify-content:center;font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--c);flex-shrink:0;margin-top:2px}
+    /* PROTECT LIST */
+    .protect-list{display:flex;flex-direction:column;gap:10px;margin:18px 0}
+    .pi{display:flex;align-items:flex-start;gap:12px;background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:14px 16px}
+    .picon{font-size:16px;flex-shrink:0;margin-top:1px}
+    .pi div{font-size:13px;color:#9aaabb;line-height:1.6}
+    .pi div strong{color:var(--text)}
+    /* FAKE EMAIL */
+    .fake-email{background:#030608;border:1px solid var(--cborder);border-radius:12px;overflow:hidden;margin:20px 0}
+    .fe-head{background:var(--cbg);padding:14px 18px;border-bottom:1px solid var(--cborder)}
+    .fe-row{font-size:12px;color:#8899bb;margin-bottom:4px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    .fe-label{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted);width:52px;flex-shrink:0}
+    .fe-body{padding:18px}
+    .fe-body p{font-size:13px;color:#9aaabb;line-height:1.8;margin-bottom:10px}
+    .fe-link{color:#4fc3f7;text-decoration:underline;word-break:break-all}
+    .rflag{background:rgba(255,77,109,0.15);border:1px solid rgba(255,77,109,0.3);border-radius:4px;padding:3px 8px;font-size:10px;color:#ff4d6d;font-family:'Share Tech Mono',monospace;margin-left:6px;cursor:help;white-space:nowrap}
+    /* GO DEEPER */
+    .go-deeper{margin-top:24px;border:1px solid var(--cborder);border-radius:10px;overflow:hidden}
+    .gd-head{background:var(--cbg);padding:16px 20px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none;transition:background 0.2s}
+    .gd-head:hover{filter:brightness(1.2)}
+    .gd-label{font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:2px;color:var(--c)}
+    .gd-arrow{font-size:11px;color:var(--c);transition:transform 0.3s}
+    .gd-head.open .gd-arrow{transform:rotate(180deg)}
+    .gd-body{display:none;padding:24px;border-top:1px solid var(--cborder)}
+    .gd-body.open{display:block}
+    .code-label{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--c);text-transform:uppercase;margin-bottom:8px}
+    .code-block{background:#020406;border:1px solid var(--cborder);border-radius:8px;padding:16px 18px;font-family:'Share Tech Mono',monospace;font-size:12px;line-height:1.8;overflow-x:auto;margin-bottom:4px;white-space:pre}
+    .c-red{color:#ff6b6b} .c-blue{color:#00c8ff} .c-green{color:#00ff99} .c-yellow{color:#ffb800} .c-gray{color:#4a5568}
+    /* CTA */
+    .cta-box{margin-top:56px;background:var(--cbg);border:1px solid var(--cborder);border-radius:14px;padding:36px;text-align:center}
+    .cta-box h3{font-size:22px;font-weight:800;margin-bottom:10px}
+    .cta-box p{font-size:14px;color:#8899bb;margin-bottom:24px;line-height:1.6}
+    .cta-btn{display:inline-flex;align-items:center;gap:8px;padding:13px 28px;border-radius:6px;font-family:'Share Tech Mono',monospace;font-size:12px;letter-spacing:1px;text-decoration:none;text-transform:uppercase;cursor:pointer;border:none;background:linear-gradient(135deg,#ff4d6d,#cc0030);color:#050810;font-weight:700;box-shadow:0 0 24px rgba(255,77,109,0.2);transition:all 0.25s}
+    .cta-btn:hover{box-shadow:0 0 44px rgba(255,77,109,0.4);transform:translateY(-2px)}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+    @media(max-width:900px){.page{grid-template-columns:1fr}.sidebar{display:none}.content{padding:28px 20px 60px}nav{padding:0 20px}.nav-link{display:none}.profile-name{display:none}}
+  </style>
+</head>
+<body>
+<div class="glow-orb one"></div>
+<nav>
+  <a href="index.html" class="nav-logo"><span class="shield"></span>TRI<span style="color:var(--accent2)">SECURE</span></a>
+  <div class="nav-links">
+    <a href="index.html" class="nav-link">Home</a>
+    <a href="attacks.html" class="nav-link">Attacks</a>
+    <a href="phishing-formation.html" class="nav-link active">Formation <span class="nav-badge">PHISHING</span></a>
+    <a href="phishing-simulation.html" class="nav-link">Simulation</a>
+    <a href="phishing-quiz.html" class="nav-link">Quiz</a>
+    <div class="nav-profile" onclick="toggleMenu()">
+      <div class="profile-avatar">U</div>
+      <span class="profile-name">Profile</span>
+      <span class="profile-caret">▼</span>
+      <div class="profile-dropdown">
+        <a href="dashboard.html" class="dropdown-item">📊 Dashboard</a>
+        <a href="#" class="dropdown-item">⚙️ Settings</a>
+        <div class="dropdown-divider"></div>
+        <a href="login.html" class="dropdown-item logout">🚪 Logout</a>
+      </div>
+    </div>
+  </div>
+</nav>
+<div class="page">
+  <aside class="sidebar">
+    <div class="sb-label">In this formation</div>
+    <button class="sl active" onclick="scrollTo('s1')"><span class="dot"></span>What is Phishing?</button>
+<button class="sl " onclick="scrollTo('s2')"><span class="dot"></span>How attackers craft fake emails</button>
+<button class="sl " onclick="scrollTo('s3')"><span class="dot"></span>7 red flags to spot immediately</button>
+<button class="sl " onclick="scrollTo('s4')"><span class="dot"></span>Real attacks that hit millions</button>
+<button class="sl " onclick="scrollTo('s5')"><span class="dot"></span>How to protect yourself</button>
+
+    <div class="sb-divider"></div>
+    <div class="sb-progress">
+      <div class="sbp-label">Reading Progress</div>
+      <div class="sbp-bar"><div class="sbp-fill" id="rProg"></div></div>
+      <div class="sbp-pct" id="rPct">0% read</div>
+    </div>
+    <a href="phishing-simulation.html" class="sb-btn">Go to Simulation →</a>
+  </aside>
+  <main class="content">
+    <div class="f-hero">
+      <span class="fh-icon">🎣</span>
+      <div>
+        <div class="fh-tag">Formation · Module 2</div>
+        <h1 class="fh-title">Phishing Emails</h1>
+        <p class="fh-sub">Learn how fake emails trick millions of people every day — and train yourself to spot them before it's too late.</p>
+        <div class="fh-chips">
+          <span class="chip">⏱ ~5 min read</span>
+          <span class="chip">🎯 Beginner</span>
+          <span class="chip">🎣 PHISHING</span>
+        </div>
+      </div>
+    </div>
+    
+<div class="section" id="s1">
+  <div class="sec-num">// 01</div>
+  <h2 class="sec-title">What is Phishing?</h2>
+  <p class="st">The word "phishing" sounds like "fishing" — and that is exactly what it is. Attackers cast a wide net by sending thousands of fake emails, waiting for someone to take the bait.</p>
+<p class="st">A <strong>phishing email</strong> looks like it comes from someone you trust — your bank, PayPal, Netflix, or even your boss. But it is a trap designed to steal your <strong>password, credit card number, or personal data</strong>.</p>
+<div class="callout info"><span class="ci">💡</span><div class="ct"><strong>Did you know?</strong> Over 3.4 billion phishing emails are sent every single day. Even if only 0.1% of people fall for it, that is still 3.4 million victims — every day.</div></div>
+  
+</div>
+<div class="section" id="s2">
+  <div class="sec-num">// 02</div>
+  <h2 class="sec-title">How attackers craft fake emails</h2>
+  <p class="st">Look at this example — every highlighted part is a red flag:</p>
+<div class="fake-email">
+<div class="fe-head">
+<div class="fe-row"><span class="fe-label">From:</span><span>security@paypa<strong style="color:#ff4d6d">1</strong>-support.com <span class="rflag" title="Wrong domain — paypa1 not paypal">⚠ FAKE DOMAIN</span></span></div>
+<div class="fe-row"><span class="fe-label">To:</span><span>you@email.com</span></div>
+<div class="fe-row"><span class="fe-label">Subject:</span><span>⚠️ Your account is SUSPENDED — Act now <span class="rflag" title="Creates panic and urgency">⚠ URGENCY</span></span></div>
+</div>
+<div class="fe-body">
+<p>Dear Valued Customer, <span class="rflag" title="Real companies use your actual name">⚠ NO NAME</span></p>
+<p>We detected <strong>suspicious activity</strong> on your account. It has been <strong>suspended</strong> for your protection.</p>
+<p>You must verify your identity within <strong>24 hours</strong> or your account will be permanently closed. <span class="rflag" title="Fake deadline to create panic">⚠ FAKE DEADLINE</span></p>
+<p>Click to verify: <span class="fe-link">http://paypa1-secure-login.xyz/verify <span class="rflag" title="Not paypal.com at all">⚠ FAKE LINK</span></span></p>
+</div>
+</div>
+<div class="step-list">
+<div class="si"><div class="sn">1</div><div><strong>They copy the real brand perfectly</strong><br><span class="st2">Logos, colors, even the real physical address — copied from the official site to look 100% legitimate.</span></div></div>
+<div class="si"><div class="sn">2</div><div><strong>They create fear and urgency</strong><br><span class="st2">"Your account closes in 24 hours!" Fear makes you act fast without stopping to think.</span></div></div>
+<div class="si"><div class="sn">3</div><div><strong>They hide the fake link in plain sight</strong><br><span class="st2">The link text says "paypal.com" but actually points to paypa1-login.xyz — a fake site that captures everything you type.</span></div></div>
+</div>
+  
+</div>
+<div class="section" id="s3">
+  <div class="sec-num">// 03</div>
+  <h2 class="sec-title">7 red flags to spot immediately</h2>
+  <div class="card-grid">
+<div class="gc"><div class="gi">📧</div><div class="gt">Wrong sender domain</div><div class="gd">paypa1.com not paypal.com. Always check the actual email address, not just the display name.</div></div>
+<div class="gc"><div class="gi">⏰</div><div class="gt">Fake urgency</div><div class="gd">"Act in 24 hours!" Real companies give you time and never threaten immediate closure.</div></div>
+<div class="gc"><div class="gi">👤</div><div class="gt">Generic greeting</div><div class="gd">"Dear Customer" — not your real name. Legitimate companies always know who you are.</div></div>
+<div class="gc"><div class="gi">🔗</div><div class="gt">Suspicious link</div><div class="gd">Hover over any link before clicking — the real URL appears at the bottom of your browser.</div></div>
+<div class="gc"><div class="gi">📎</div><div class="gt">Unexpected attachment</div><div class="gd">An invoice you didn't request or a "document to sign." These often contain malware.</div></div>
+<div class="gc"><div class="gi">✍️</div><div class="gt">Spelling mistakes</div><div class="gd">Odd phrasing or grammar errors — especially in emails translated by attackers.</div></div>
+<div class="gc"><div class="gi">🔑</div><div class="gt">Asks for sensitive data</div><div class="gd">Legitimate companies will NEVER ask for your password or card number by email.</div></div>
+</div>
+  
+</div>
+<div class="section" id="s4">
+  <div class="sec-num">// 04</div>
+  <h2 class="sec-title">Real attacks that hit millions</h2>
+  <div class="card-grid">
+<div class="gc"><div class="gi">🏦</div><div class="gt">Bank Phishing</div><div class="gd">Fake "your account is locked" emails. Victims enter credentials on a fake site — accounts emptied in minutes.</div></div>
+<div class="gc"><div class="gi">📦</div><div class="gt">Fake Delivery Scam</div><div class="gd">"Your package couldn't be delivered." You click to reschedule, enter card details — stolen instantly.</div></div>
+<div class="gc"><div class="gi">💼</div><div class="gt">CEO Fraud</div><div class="gd">An employee gets an email "from the CEO" asking for an urgent wire transfer. Companies have lost millions this way.</div></div>
+</div>
+<div class="callout warning"><span class="ci">⚠️</span><div class="ct"><strong>Spear phishing</strong> is even more dangerous — the attacker researches you personally (LinkedIn, social media) and crafts an email targeted just at you, using your real name and details.</div></div>
+  
+</div>
+<div class="section" id="s5">
+  <div class="sec-num">// 05</div>
+  <h2 class="sec-title">How to protect yourself</h2>
+  <div class="protect-list">
+<div class="pi"><span class="picon">🔍</span><div><strong>Always check the actual email address.</strong> Not just the display name — click it to see the real sender. "PayPal Support" could be from random@xyz.ru.</div></div>
+<div class="pi"><span class="picon">🖱️</span><div><strong>Hover before you click any link.</strong> The real URL appears at the bottom of your browser. On mobile, hold the link to preview it.</div></div>
+<div class="pi"><span class="picon">🏛️</span><div><strong>Go directly to the website instead.</strong> If your bank emails you, open a new tab and type the address manually — never use the link in the email.</div></div>
+<div class="pi"><span class="picon">🔐</span><div><strong>Enable two-factor authentication (2FA).</strong> Even if they steal your password, they still can't log in without the code sent to your phone.</div></div>
+<div class="pi"><span class="picon">🤔</span><div><strong>Slow down when something feels urgent.</strong> The urgency is designed to make you act without thinking. Pause, breathe, verify.</div></div>
+</div>
+<div class="callout tip"><span class="ci">✅</span><div class="ct"><strong>Golden rule:</strong> When in doubt, don't click. Contact the company directly through their official website or phone number to check if the email is real.</div></div>
+  
+<div class="go-deeper">
+  <div class="gd-head" onclick="toggleDeeper(this)">
+    <span class="gd-label">🔬 &nbsp; Go Deeper — For Professionals</span>
+    <span class="gd-arrow">▼</span>
+  </div>
+  <div class="gd-body"><p class="st2" style="margin-bottom:16px">Technical breakdown of email spoofing and authentication protocols.</p>
+<div class="code-label">// SMTP allows setting any From address — how spoofing works</div>
+<div class="code-block">MAIL FROM: &lt;<span class="c-red">security@paypal.com</span>&gt;
+RCPT TO: &lt;<span class="c-blue">victim@email.com</span>&gt;
+DATA
+From: <span class="c-yellow">"PayPal Security"</span> &lt;<span class="c-red">security@paypal.com</span>&gt;
+Subject: Your account has been suspended</div>
+<div class="code-label" style="margin-top:18px">// SPF, DKIM, DMARC — the three email authentication standards</div>
+<div class="code-block"><span class="c-gray"># SPF — DNS record listing authorized mail servers</span>
+<span class="c-green">v=spf1 include:_spf.google.com ~all</span>
+<span class="c-gray"># DKIM — cryptographic signature</span>
+<span class="c-blue">DKIM-Signature: v=1; a=rsa-sha256; d=paypal.com;</span>
+<span class="c-gray"># DMARC — policy: reject spoofed emails</span>
+<span class="c-yellow">v=DMARC1; p=reject; rua=mailto:dmarc@paypal.com</span></div></div>
+</div>
+</div>
+    <div class="cta-box">
+      <h3>Formation complete! 🎉</h3>
+      <p>Now it's time to experience this attack yourself in our safe simulation.</p>
+      <a href="phishing-simulation.html" class="cta-btn">🎣 Start Phishing Simulation →</a>
+    </div>
+  </main>
+</div>
+<script>
+  function toggleMenu(){document.querySelector('.nav-profile').classList.toggle('open')}
+  document.addEventListener('click',e=>{const p=document.querySelector('.nav-profile');if(p&&!p.contains(e.target))p.classList.remove('open')});
+  function scrollTo(id){document.getElementById(id).scrollIntoView({behavior:'smooth'})}
+  function toggleDeeper(h){h.classList.toggle('open');h.nextElementSibling.classList.toggle('open')}
+  window.addEventListener('scroll',()=>{
+    const c=document.querySelector('.content');if(!c)return;
+    const total=c.offsetHeight-window.innerHeight;
+    const scrolled=Math.max(0,-c.getBoundingClientRect().top);
+    const pct=Math.min(100,Math.round(scrolled/total*100));
+    document.getElementById('rProg').style.width=pct+'%';
+    document.getElementById('rPct').textContent=pct+'% read';
+    if(pct>=90){
+      const pr=JSON.parse(localStorage.getItem('tsProgress')||'{}');
+      if(!pr['phishing'])pr['phishing']=[];
+      pr['phishing'].formation=true;
+      localStorage.setItem('tsProgress',JSON.stringify(pr));
+    }
+    const ids=[1, 2, 3, 4, 5];
+    ids.forEach((n,i)=>{
+      const el=document.getElementById('s'+n);if(!el)return;
+      if(el.getBoundingClientRect().top<120){
+        document.querySelectorAll('.sl').forEach(l=>l.classList.remove('active'));
+        document.querySelectorAll('.sl')[i]?.classList.add('active');
+      }
+    });
+  });
+</script>
+
+
+</body>
+</html>

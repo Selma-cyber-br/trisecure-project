@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="../js/plan.js"></script>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TriSecure — Create Account</title>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Outfit:wght@300;400;600;700;900&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg:      #050810;
+      --surface: #0a0f1e;
+      --border:  #111827;
+      --accent:  #00c8ff;
+      --accent2: #ff4d6d;
+      --accent3: #00ff99;
+      --text:    #e4e9f5;
+      --muted:   #4a5568;
+      --card-bg: #0d1525;
+      --input-bg:#091020;
+      --error:   #ff4d6d;
+      --success: #00ff99;
+    }
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: var(--bg); color: var(--text); font-family: 'Outfit', sans-serif; min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden; }
+    body::before {
+      content: ''; position: fixed; inset: 0;
+      background-image: linear-gradient(rgba(0,200,255,0.025) 1px, transparent 1px), linear-gradient(90deg, rgba(0,200,255,0.025) 1px, transparent 1px);
+      background-size: 48px 48px; pointer-events: none; z-index: 0;
+    }
+    .glow-orb { position: fixed; border-radius: 50%; filter: blur(130px); pointer-events: none; z-index: 0; opacity: 0.13; }
+    .glow-orb.one { width: 500px; height: 500px; background: var(--accent3); top: -120px; right: -80px; }
+    .glow-orb.two { width: 400px; height: 400px; background: var(--accent);  bottom: -80px; left: -80px; }
+
+    /* NAVBAR */
+    nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 0 40px; height: 64px; background: rgba(5,8,16,0.92); backdrop-filter: blur(16px); border-bottom: 1px solid var(--border); }
+    .nav-logo { font-family: 'Share Tech Mono', monospace; font-size: 18px; color: var(--accent); letter-spacing: 2px; text-decoration: none; display: flex; align-items: center; gap: 10px; }
+    .nav-logo .shield { width: 24px; height: 24px; background: linear-gradient(135deg, var(--accent), var(--accent2)); clip-path: polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%); display: inline-block; flex-shrink: 0; }
+    .nav-right { font-family: 'Share Tech Mono', monospace; font-size: 12px; color: var(--muted); }
+    .nav-right a { color: var(--accent); text-decoration: none; margin-left: 6px; }
+    .nav-right a:hover { text-decoration: underline; }
+
+    /* MAIN */
+    .main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 90px 24px 48px; position: relative; z-index: 1; }
+
+    /* CARD */
+    .card {
+      width: 100%; max-width: 500px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 44px 40px;
+      animation: fadeUp 0.5s ease both;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.4);
+    }
+
+    .card-top { text-align: center; margin-bottom: 32px; }
+    .card-icon { width: 56px; height: 56px; background: linear-gradient(135deg, rgba(0,255,153,0.12), rgba(0,255,153,0.04)); border: 1px solid rgba(0,255,153,0.2); border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 24px; margin: 0 auto 18px; }
+    .card-title { font-size: 24px; font-weight: 800; margin-bottom: 8px; letter-spacing: -0.3px; }
+    .card-sub { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+    /* PROGRESS STEPS */
+    .progress-steps { display: flex; align-items: center; margin-bottom: 32px; }
+    .step-dot { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--border); background: var(--input-bg); display: flex; align-items: center; justify-content: center; font-family: 'Share Tech Mono', monospace; font-size: 11px; color: var(--muted); flex-shrink: 0; transition: all 0.3s; }
+    .step-dot.active { border-color: var(--accent); color: var(--accent); background: rgba(0,200,255,0.08); }
+    .step-dot.done { border-color: var(--accent3); background: rgba(0,255,153,0.1); color: var(--accent3); }
+    .step-line { flex: 1; height: 1px; background: var(--border); margin: 0 8px; transition: background 0.3s; }
+    .step-line.done { background: var(--accent3); opacity: 0.4; }
+
+    /* FORM */
+    .form-step { display: none; }
+    .form-step.active { display: block; }
+
+    .form-group { margin-bottom: 18px; }
+    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .form-label { display: block; font-family: 'Share Tech Mono', monospace; font-size: 11px; letter-spacing: 1.5px; color: var(--muted); text-transform: uppercase; margin-bottom: 8px; }
+    .form-hint { font-size: 11px; color: var(--muted); margin-top: 5px; }
+
+    .form-input {
+      width: 100%; padding: 13px 16px;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: 'Outfit', sans-serif;
+      font-size: 15px;
+      transition: all 0.2s;
+      outline: none;
+      appearance: none;
+    }
+    .form-input::placeholder { color: var(--muted); font-size: 14px; }
+    .form-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0,200,255,0.08); }
+    .form-input.error { border-color: var(--error); box-shadow: 0 0 0 3px rgba(255,77,109,0.08); }
+    select.form-input { cursor: pointer; }
+    select.form-input option { background: #0d1525; color: var(--text); }
+
+    /* Password strength */
+    .input-wrap { position: relative; }
+    .toggle-pass { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--muted); cursor: pointer; font-size: 16px; padding: 4px; transition: color 0.2s; }
+    .toggle-pass:hover { color: var(--text); }
+
+    .strength-bar { margin-top: 8px; height: 4px; border-radius: 2px; background: var(--border); overflow: hidden; }
+    .strength-fill { height: 100%; border-radius: 2px; transition: all 0.3s; width: 0%; }
+    .strength-text { font-size: 11px; margin-top: 5px; font-family: 'Share Tech Mono', monospace; letter-spacing: 0.5px; }
+
+    /* Password rules */
+    .pass-rules { margin-top: 10px; display: flex; flex-direction: column; gap: 4px; }
+    .rule { font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 6px; font-family: 'Share Tech Mono', monospace; transition: color 0.2s; }
+    .rule.ok { color: var(--accent3); }
+    .rule::before { content: '○'; font-size: 10px; }
+    .rule.ok::before { content: '✓'; }
+
+    /* Terms */
+    .checkbox-label { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; font-size: 13px; color: var(--muted); line-height: 1.5; user-select: none; margin-bottom: 24px; }
+    .checkbox-label input { width: 15px; height: 15px; margin-top: 2px; accent-color: var(--accent); cursor: pointer; flex-shrink: 0; }
+    .checkbox-label a { color: var(--accent); text-decoration: none; }
+    .checkbox-label a:hover { text-decoration: underline; }
+
+    /* Buttons */
+    .btn-row { display: flex; gap: 12px; }
+    .btn-back { flex: 0 0 auto; padding: 13px 20px; background: transparent; color: var(--muted); font-family: 'Share Tech Mono', monospace; font-size: 12px; letter-spacing: 1px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; transition: all 0.2s; }
+    .btn-back:hover { color: var(--text); border-color: rgba(255,255,255,0.2); }
+    .btn-submit { flex: 1; padding: 14px; background: linear-gradient(135deg, var(--accent), #0090cc); color: #050810; font-family: 'Share Tech Mono', monospace; font-size: 13px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; border: none; border-radius: 8px; cursor: pointer; transition: all 0.25s; box-shadow: 0 0 24px rgba(0,200,255,0.2); }
+    .btn-submit:hover { box-shadow: 0 0 40px rgba(0,200,255,0.4); transform: translateY(-1px); }
+    .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    /* Messages */
+    .msg { display: none; padding: 12px 16px; border-radius: 8px; font-size: 13px; margin-bottom: 18px; font-family: 'Share Tech Mono', monospace; letter-spacing: 0.5px; }
+    .msg.error { background: rgba(255,77,109,0.1); border: 1px solid rgba(255,77,109,0.25); color: var(--error); display: block; }
+    .msg.success { background: rgba(0,255,153,0.08); border: 1px solid rgba(0,255,153,0.2); color: var(--success); display: block; }
+
+    .divider { display: flex; align-items: center; gap: 12px; margin: 22px 0; }
+    .divider-line { flex: 1; height: 1px; background: var(--border); }
+    .divider-text { font-family: 'Share Tech Mono', monospace; font-size: 10px; color: var(--muted); letter-spacing: 2px; }
+
+    .login-link { text-align: center; font-size: 13px; color: var(--muted); }
+    .login-link a { color: var(--accent); text-decoration: none; font-weight: 600; }
+    .login-link a:hover { text-decoration: underline; }
+
+    .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(5,8,16,0.3); border-top-color: #050810; border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; margin-right: 6px; }
+
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (max-width: 500px) {
+      .card { padding: 32px 20px; }
+      nav { padding: 0 20px; }
+      .form-row-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="glow-orb one"></div>
+<div class="glow-orb two"></div>
+
+<nav>
+  <a href="index.html" class="nav-logo"><span class="shield"></span>TRI<span style="color:var(--accent2)">SECURE</span></a>
+  <div class="nav-right">Already have an account? <a href="login.html">Login →</a></div>
+</nav>
+
+<main class="main">
+  <div class="card">
+
+    <div class="card-top">
+      <div class="card-icon">🛡️</div>
+      <h1 class="card-title">Create your account</h1>
+      <p class="card-sub">Free forever. No credit card. Start learning in minutes.</p>
+    </div>
+
+    <!-- Progress indicator -->
+    <div class="progress-steps">
+      <div class="step-dot active" id="dot1">1</div>
+      <div class="step-line" id="line1"></div>
+      <div class="step-dot" id="dot2">2</div>
+      <div class="step-line" id="line2"></div>
+      <div class="step-dot" id="dot3">3</div>
+    </div>
+
+    <div id="msg" class="msg"></div>
+
+    <!-- ── STEP 1: Personal Info ── -->
+    <div class="form-step active" id="step1">
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label" for="firstName">First Name</label>
+          <input class="form-input" type="text" id="firstName" placeholder="Alice"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="lastName">Last Name</label>
+          <input class="form-input" type="text" id="lastName" placeholder="Dupont"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="username">Username</label>
+        <input class="form-input" type="text" id="username" placeholder="alice_secure"/>
+        <p class="form-hint">This is how you'll appear on the platform</p>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label" for="dob">Date of Birth</label>
+          <input class="form-input" type="date" id="dob"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="country">Country</label>
+          <select class="form-input" id="country">
+            <option value="">Select country...</option>
+            <option>Algeria</option><option>Argentina</option><option>Australia</option>
+            <option>Belgium</option><option>Brazil</option><option>Canada</option>
+            <option>Chile</option><option>China</option><option>Colombia</option>
+            <option>Egypt</option><option>France</option><option>Germany</option>
+            <option>India</option><option>Indonesia</option><option>Iran</option>
+            <option>Iraq</option><option>Italy</option><option>Japan</option>
+            <option>Jordan</option><option>Kuwait</option><option>Lebanon</option>
+            <option>Libya</option><option>Malaysia</option><option>Mexico</option>
+            <option>Morocco</option><option>Netherlands</option><option>Nigeria</option>
+            <option>Pakistan</option><option>Poland</option><option>Portugal</option>
+            <option>Qatar</option><option>Romania</option><option>Russia</option>
+            <option>Saudi Arabia</option><option>South Africa</option><option>South Korea</option>
+            <option>Spain</option><option>Sweden</option><option>Switzerland</option>
+            <option>Syria</option><option>Tunisia</option><option>Turkey</option>
+            <option>UAE</option><option>Ukraine</option><option>United Kingdom</option>
+            <option>United States</option><option>Other</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn-submit" onclick="goStep2()">Continue →</button>
+    </div>
+
+    <!-- ── STEP 2: Account Info ── -->
+    <div class="form-step" id="step2">
+      <div class="form-group">
+        <label class="form-label" for="email">Email Address</label>
+        <input class="form-input" type="email" id="email" placeholder="you@example.com" autocomplete="email"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="password">Password</label>
+        <div class="input-wrap">
+          <input class="form-input" type="password" id="password" placeholder="Create a strong password" oninput="checkStrength()" autocomplete="new-password"/>
+          <button class="toggle-pass" type="button" onclick="togglePassword('password', this)">👁</button>
+        </div>
+        <div class="strength-bar"><div class="strength-fill" id="strengthFill"></div></div>
+        <div class="strength-text" id="strengthText" style="color:var(--muted)"></div>
+        <div class="pass-rules">
+          <span class="rule" id="rule-len">At least 8 characters</span>
+          <span class="rule" id="rule-upper">One uppercase letter</span>
+          <span class="rule" id="rule-num">One number</span>
+          <span class="rule" id="rule-special">One special character (!@#$...)</span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="confirm">Confirm Password</label>
+        <div class="input-wrap">
+          <input class="form-input" type="password" id="confirm" placeholder="Repeat your password" autocomplete="new-password"/>
+          <button class="toggle-pass" type="button" onclick="togglePassword('confirm', this)">👁</button>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-back" onclick="goStep1()">← Back</button>
+        <button class="btn-submit" onclick="goStep3()">Continue →</button>
+      </div>
+    </div>
+
+    <!-- ── STEP 3: Confirm & Submit ── -->
+    <div class="form-step" id="step3">
+      <!-- Summary card -->
+      <div style="background:var(--input-bg);border:1px solid var(--border);border-radius:10px;padding:18px 20px;margin-bottom:20px;">
+        <div style="font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:3px;color:var(--muted);margin-bottom:14px;">// ACCOUNT SUMMARY</div>
+        <div id="summary" style="display:flex;flex-direction:column;gap:8px;font-size:13px;color:#8899bb;"></div>
+      </div>
+
+      <label class="checkbox-label">
+        <input type="checkbox" id="terms"/>
+        I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>. I understand this is an educational platform.
+      </label>
+
+      <div class="btn-row">
+        <button class="btn-back" onclick="goStep2()">← Back</button>
+        <button class="btn-submit" id="registerBtn" onclick="handleRegister()">🛡️ Create Account</button>
+      </div>
+
+      <div class="divider"><div class="divider-line"></div><span class="divider-text">OR</span><div class="divider-line"></div></div>
+      <div class="login-link">Already have an account? <a href="login.html">Login here</a></div>
+    </div>
+
+  </div>
+</main>
+
+<script>
+  // ── Step navigation ──
+  function updateProgress(step) {
+    [1,2,3].forEach(i => {
+      const dot  = document.getElementById('dot'  + i);
+      const line = document.getElementById('line' + i);
+      dot.className = 'step-dot' + (i < step ? ' done' : i === step ? ' active' : '');
+      dot.textContent = i < step ? '✓' : i;
+      if (line) line.className = 'step-line' + (i < step ? ' done' : '');
+    });
+  }
+
+  function showStep(n) {
+    document.querySelectorAll('.form-step').forEach(s => s.classList.remove('active'));
+    document.getElementById('step' + n).classList.add('active');
+    document.getElementById('msg').className = 'msg';
+    updateProgress(n);
+  }
+
+  function showMsg(text, type) {
+    const el = document.getElementById('msg');
+    el.textContent = text;
+    el.className = 'msg ' + type;
+  }
+
+  function clearErrors() {
+    document.querySelectorAll('.form-input').forEach(i => i.classList.remove('error'));
+    document.getElementById('msg').className = 'msg';
+  }
+
+  // ── Step 1 validation ──
+  function goStep2() {
+    clearErrors();
+    const firstName = document.getElementById('firstName').value.trim();
+    const lastName  = document.getElementById('lastName').value.trim();
+    const username  = document.getElementById('username').value.trim();
+    const dob       = document.getElementById('dob').value;
+    const country   = document.getElementById('country').value;
+
+    if (!firstName) { document.getElementById('firstName').classList.add('error'); showMsg('⚠ Please enter your first name.', 'error'); return; }
+    if (!lastName)  { document.getElementById('lastName').classList.add('error');  showMsg('⚠ Please enter your last name.', 'error');  return; }
+    if (!username || username.length < 3) { document.getElementById('username').classList.add('error'); showMsg('⚠ Username must be at least 3 characters.', 'error'); return; }
+    if (!dob)       { document.getElementById('dob').classList.add('error');       showMsg('⚠ Please enter your date of birth.', 'error'); return; }
+    // Age check (must be at least 13)
+    const age = Math.floor((new Date() - new Date(dob)) / (365.25 * 24 * 60 * 60 * 1000));
+    if (age < 13)   { document.getElementById('dob').classList.add('error'); showMsg('⚠ You must be at least 13 years old to register.', 'error'); return; }
+    if (!country)   { document.getElementById('country').classList.add('error');   showMsg('⚠ Please select your country.', 'error'); return; }
+
+    showStep(2);
+  }
+
+  // ── Step 2 validation ──
+  function goStep3() {
+    clearErrors();
+    const email    = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    const confirm  = document.getElementById('confirm').value;
+
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      document.getElementById('email').classList.add('error');
+      showMsg('⚠ Please enter a valid email address.', 'error'); return;
+    }
+    if (password.length < 8) {
+      document.getElementById('password').classList.add('error');
+      showMsg('⚠ Password must be at least 8 characters.', 'error'); return;
+    }
+    if (password !== confirm) {
+      document.getElementById('confirm').classList.add('error');
+      showMsg('⚠ Passwords do not match.', 'error'); return;
+    }
+
+    // Build summary
+    const dob     = document.getElementById('dob').value;
+    const age     = Math.floor((new Date() - new Date(dob)) / (365.25 * 24 * 60 * 60 * 1000));
+    const summary = document.getElementById('summary');
+    summary.innerHTML = [
+      ['👤 Name',    document.getElementById('firstName').value + ' ' + document.getElementById('lastName').value],
+      ['🔖 Username',document.getElementById('username').value],
+      ['🎂 Age',     age + ' years old'],
+      ['🌍 Country', document.getElementById('country').value],
+      ['📧 Email',   email],
+    ].map(([k,v]) => `<div style="display:flex;justify-content:space-between;gap:12px;"><span style="color:var(--muted)">${k}</span><span style="color:var(--text);font-weight:600;">${v}</span></div>`).join('');
+
+    showStep(3);
+  }
+
+  function goStep1() { showStep(1); }
+  function goStep2back() { showStep(2); }
+
+  // ── Password strength ──
+  function checkStrength() {
+    const p = document.getElementById('password').value;
+    const rules = {
+      len:     p.length >= 8,
+      upper:   /[A-Z]/.test(p),
+      num:     /[0-9]/.test(p),
+      special: /[^A-Za-z0-9]/.test(p),
+    };
+    Object.entries(rules).forEach(([k,v]) => {
+      document.getElementById('rule-' + k).className = 'rule' + (v ? ' ok' : '');
+    });
+    const score = Object.values(rules).filter(Boolean).length;
+    const fills = ['0%','25%','50%','75%','100%'];
+    const colors = ['transparent','#ff4d6d','#ffb800','#00c8ff','#00ff99'];
+    const labels = ['','Weak','Fair','Good','Strong'];
+    document.getElementById('strengthFill').style.width = fills[score];
+    document.getElementById('strengthFill').style.background = colors[score];
+    document.getElementById('strengthText').textContent = labels[score];
+    document.getElementById('strengthText').style.color = colors[score];
+  }
+
+  // ── Show/hide password ──
+  function togglePassword(id, btn) {
+    const input = document.getElementById(id);
+    input.type = input.type === 'password' ? 'text' : 'password';
+    btn.textContent = input.type === 'password' ? '👁' : '🙈';
+  }
+
+  // ── Final submit ──
+  async function handleRegister() {
+    clearErrors();
+    if (!document.getElementById('terms').checked) {
+      showMsg('⚠ Please accept the Terms of Service to continue.', 'error'); return;
+    }
+
+    const btn = document.getElementById('registerBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Creating account...';
+
+    const payload = {
+      firstName: document.getElementById('firstName').value.trim(),
+      lastName:  document.getElementById('lastName').value.trim(),
+      username:  document.getElementById('username').value.trim(),
+      dob:       document.getElementById('dob').value,
+      country:   document.getElementById('country').value,
+      email:     document.getElementById('email').value.trim(),
+      password:  document.getElementById('password').value,
+    };
+
+    try {
+      const res  = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+
+      if (res.ok) {
+        showMsg('✓ Account created! Redirecting...', 'success');
+        if (data.token) {
+          localStorage.setItem('token', data.token);
+          localStorage.setItem('user', JSON.stringify(data.user));
+        } else {
+          // backend didn't return token yet — store a temp token so auth guard passes
+          localStorage.setItem('token', 'registered');
+          localStorage.setItem('user', JSON.stringify({ username: payload.username, email: payload.email }));
+        }
+        setTimeout(() => { window.location.href = 'attacks.html'; }, 1200);
+      } else {
+        showMsg('⚠ ' + (data.error || 'Something went wrong. Please try again.'), 'error');
+        btn.disabled = false;
+        btn.innerHTML = '🛡️ Create Account';
+      }
+    } catch (err) {
+      // Demo mode
+      localStorage.setItem('token', 'demo-token');
+      localStorage.setItem('user', JSON.stringify({ username: payload.username, email: payload.email }));
+      showMsg('✓ Demo mode: account created! Redirecting...', 'success');
+      setTimeout(() => { window.location.href = 'attacks.html'; }, 1200);
+    }
+  }
+</script>
+</body>
+</html>

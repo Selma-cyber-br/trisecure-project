@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="../js/plan.js"></script>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TriSecure — Why TriSecure?</title>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Outfit:wght@300;400;600;700;900&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg:      #050810;
+      --surface: #0a0f1e;
+      --border:  #111827;
+      --accent:  #00c8ff;
+      --accent2: #ff4d6d;
+      --accent3: #00ff99;
+      --text:    #e4e9f5;
+      --muted:   #4a5568;
+      --card-bg: #0d1525;
+    }
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--text); font-family: 'Outfit', sans-serif; overflow-x: hidden; }
+    body::before {
+      content: ''; position: fixed; inset: 0;
+      background-image: linear-gradient(rgba(0,200,255,0.025) 1px, transparent 1px), linear-gradient(90deg, rgba(0,200,255,0.025) 1px, transparent 1px);
+      background-size: 48px 48px; pointer-events: none; z-index: 0;
+    }
+    .glow-orb { position: fixed; border-radius: 50%; filter: blur(130px); pointer-events: none; z-index: 0; opacity: 0.12; }
+    .glow-orb.one { width: 500px; height: 500px; background: var(--accent);  top: -100px; left: -80px; }
+    .glow-orb.two { width: 400px; height: 400px; background: var(--accent2); bottom: 0;   right: -80px; }
+
+    /* NAVBAR */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 40px; height: 64px;
+      background: rgba(5,8,16,0.92); backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo {
+      font-family: 'Share Tech Mono', monospace; font-size: 18px; color: var(--accent);
+      letter-spacing: 2px; text-decoration: none; display: flex; align-items: center;
+      gap: 10px; white-space: nowrap; padding-right: 24px;
+      border-right: 1px solid var(--border); margin-right: 8px;
+    }
+    .nav-logo .shield {
+      width: 24px; height: 24px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      clip-path: polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);
+      display: inline-block; flex-shrink: 0;
+    }
+    .nav-links { display: flex; align-items: center; gap: 2px; flex: 1; }
+    .nav-link { font-family: 'Share Tech Mono', monospace; font-size: 12px; color: var(--muted); text-decoration: none; padding: 8px 14px; border-radius: 5px; transition: all 0.2s; }
+    .nav-link:hover { color: var(--text); background: rgba(255,255,255,0.05); }
+    .nav-link.active { color: var(--accent); background: rgba(0,200,255,0.08); }
+    .nav-profile { position: relative; display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 5px; cursor: pointer; margin-left: auto; border: 1px solid var(--border); background: var(--surface); transition: all 0.2s; user-select: none; }
+    .nav-profile:hover { border-color: rgba(0,200,255,0.3); }
+    .profile-avatar { width: 26px; height: 26px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent2)); display: flex; align-items: center; justify-content: center; font-family: 'Share Tech Mono', monospace; font-size: 11px; color: #050810; flex-shrink: 0; }
+    .profile-name { font-family: 'Share Tech Mono', monospace; font-size: 12px; color: var(--text); }
+    .profile-caret { font-size: 8px; color: var(--muted); transition: transform 0.2s; }
+    .nav-profile.open .profile-caret { transform: rotate(180deg); }
+    .profile-dropdown { position: absolute; top: calc(100% + 8px); right: 0; min-width: 180px; background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; box-shadow: 0 16px 40px rgba(0,0,0,0.5); opacity: 0; pointer-events: none; transform: translateY(-8px); transition: all 0.2s; }
+    .nav-profile.open .profile-dropdown { opacity: 1; pointer-events: all; transform: translateY(0); }
+    .dropdown-item { display: block; padding: 11px 16px; font-family: 'Share Tech Mono', monospace; font-size: 11px; color: var(--text); text-decoration: none; transition: background 0.15s; }
+    .dropdown-item:hover { background: rgba(255,255,255,0.05); }
+    .dropdown-item.logout { color: var(--accent2); }
+    .dropdown-divider { height: 1px; background: var(--border); margin: 4px 0; }
+
+    /* PAGE */
+    .page { position: relative; z-index: 1; padding-top: 64px; }
+
+    /* HERO */
+    .hero { padding: 80px 24px 64px; text-align: center; max-width: 760px; margin: 0 auto; animation: fadeUp 0.5s ease both; }
+    .hero-badge { display: inline-flex; align-items: center; gap: 8px; font-family: 'Share Tech Mono', monospace; font-size: 11px; letter-spacing: 3px; color: var(--accent3); border: 1px solid rgba(0,255,153,0.2); background: rgba(0,255,153,0.05); border-radius: 100px; padding: 6px 18px; margin-bottom: 28px; }
+    .hero h1 { font-size: clamp(34px, 6vw, 60px); font-weight: 900; line-height: 1.1; letter-spacing: -1px; margin-bottom: 22px; }
+    .hero h1 span { background: linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .hero-sub { font-size: clamp(15px, 2vw, 18px); color: #8899bb; font-weight: 300; line-height: 1.85; margin-bottom: 40px; }
+    .hero-cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 13px 28px; border-radius: 6px; font-family: 'Share Tech Mono', monospace; font-size: 12px; letter-spacing: 1px; text-decoration: none; text-transform: uppercase; cursor: pointer; border: none; transition: all 0.25s ease; }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), #0090cc); color: #050810; font-weight: 700; box-shadow: 0 0 28px rgba(0,200,255,0.2); }
+    .btn-primary:hover { box-shadow: 0 0 48px rgba(0,200,255,0.4); transform: translateY(-2px); }
+    .btn-ghost { background: transparent; color: var(--text); border: 1px solid rgba(255,255,255,0.12); }
+    .btn-ghost:hover { border-color: rgba(255,255,255,0.28); transform: translateY(-2px); }
+
+    /* REALITY */
+    .reality { background: linear-gradient(135deg, rgba(255,77,109,0.07), rgba(255,77,109,0.02)); border-top: 1px solid rgba(255,77,109,0.15); border-bottom: 1px solid rgba(255,77,109,0.15); padding: 70px 24px; text-align: center; }
+    .reality-label { font-family: 'Share Tech Mono', monospace; font-size: 10px; letter-spacing: 4px; color: var(--accent2); text-transform: uppercase; margin-bottom: 14px; }
+    .reality h2 { font-size: clamp(20px, 3.5vw, 34px); font-weight: 700; margin-bottom: 52px; line-height: 1.4; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; max-width: 900px; margin: 0 auto; }
+    .stat-card { background: rgba(0,0,0,0.3); border: 1px solid rgba(255,77,109,0.12); border-radius: 12px; padding: 28px 20px; }
+    .stat-number { font-family: 'Share Tech Mono', monospace; font-size: 36px; color: var(--accent2); display: block; margin-bottom: 10px; }
+    .stat-text { font-size: 13px; color: #8899bb; line-height: 1.65; }
+
+    /* ARGUMENTS */
+    .arguments { padding: 90px 24px; max-width: 1020px; margin: 0 auto; }
+    .section-label { font-family: 'Share Tech Mono', monospace; font-size: 10px; letter-spacing: 4px; color: var(--accent); text-transform: uppercase; text-align: center; margin-bottom: 12px; }
+    .section-title { font-size: clamp(24px, 4vw, 38px); font-weight: 700; text-align: center; margin-bottom: 12px; letter-spacing: -0.5px; }
+    .section-sub { font-size: 15px; color: #8899bb; text-align: center; max-width: 500px; margin: 0 auto 52px; line-height: 1.7; }
+    .args-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+    .arg-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; padding: 30px 26px; transition: all 0.3s; position: relative; overflow: hidden; }
+    .arg-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--c, var(--accent)); transform: scaleX(0); transition: transform 0.3s; }
+    .arg-card:hover { transform: translateY(-4px); border-color: rgba(255,255,255,0.07); }
+    .arg-card:hover::before { transform: scaleX(1); }
+    .arg-icon { font-size: 30px; margin-bottom: 14px; display: block; }
+    .arg-title { font-size: 16px; font-weight: 700; margin-bottom: 10px; }
+    .arg-text { font-size: 13px; color: #8899bb; line-height: 1.8; }
+
+    /* WHO */
+    .who { padding: 0 24px 90px; max-width: 1020px; margin: 0 auto; }
+    .who-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+    .who-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px; padding: 22px 18px; display: flex; align-items: center; gap: 14px; transition: all 0.2s; }
+    .who-card:hover { border-color: rgba(0,200,255,0.2); }
+    .who-icon { font-size: 26px; flex-shrink: 0; }
+    .who-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+    .who-text { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+    /* HOW */
+    .how { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 80px 24px; }
+    .how-inner { max-width: 900px; margin: 0 auto; }
+    .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 32px; margin-top: 48px; }
+    .step { text-align: center; }
+    .step-circle { width: 54px; height: 54px; border-radius: 50%; border: 1px solid var(--border); background: var(--card-bg); display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; font-family: 'Share Tech Mono', monospace; font-size: 13px; color: var(--accent); }
+    .step-title { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+    .step-text { font-size: 12px; color: #8899bb; line-height: 1.65; }
+
+    /* FINAL CTA */
+    .final-cta { padding: 100px 24px; text-align: center; }
+    .final-cta h2 { font-size: clamp(26px, 5vw, 48px); font-weight: 900; letter-spacing: -1px; margin-bottom: 16px; }
+    .final-cta p { font-size: 16px; color: #8899bb; margin-bottom: 40px; }
+    .cta-note { margin-top: 18px; font-size: 11px; color: var(--muted); font-family: 'Share Tech Mono', monospace; letter-spacing: 1px; }
+
+    footer { position: relative; z-index: 1; border-top: 1px solid var(--border); padding: 24px 48px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    footer span { font-family: 'Share Tech Mono', monospace; font-size: 11px; color: var(--muted); }
+
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+    @media (max-width: 768px) {
+      nav { padding: 0 20px; }
+      .nav-link { display: none; }
+      .profile-name { display: none; }
+      footer { flex-direction: column; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+<div class="glow-orb one"></div>
+<div class="glow-orb two"></div>
+
+<nav>
+  <a href="index.html" class="nav-logo"><span class="shield"></span>TRI<span style="color:var(--accent2)">SECURE</span></a>
+  <div class="nav-links">
+    <a href="index.html" class="nav-link">Home</a>
+    <a href="attacks.html" class="nav-link">Attacks</a>
+    <a href="xss-formation.html" class="nav-link">Formation</a>
+    <a href="xss-simulation.html" class="nav-link">Simulation</a>
+    <a href="xss-quiz.html" class="nav-link">Quiz</a>
+    <div class="nav-profile" onclick="toggleProfileMenu()">
+      <div class="profile-avatar">U</div>
+      <span class="profile-name">Profile</span>
+      <span class="profile-caret">▼</span>
+      <div class="profile-dropdown">
+        <a href="dashboard.html" class="dropdown-item">📊 Dashboard</a>
+        <a href="#" class="dropdown-item">⚙️ Settings</a>
+        <div class="dropdown-divider"></div>
+        <a href="login.html" class="dropdown-item logout">🚪 Logout</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div class="page">
+
+  <section class="hero">
+    <div class="hero-badge">💡 &nbsp; NO TECH EXPERIENCE NEEDED</div>
+    <h1>You don't have to be a hacker<br>to <span>get hacked.</span></h1>
+    <p class="hero-sub">
+      Every day, millions of ordinary people fall victim to cyber attacks —
+      not because they're careless, but because nobody ever showed them what to look for.
+      TriSecure changes that.
+    </p>
+    <div class="hero-cta">
+      <a href="register.html" class="btn btn-primary">🚀 &nbsp; Start for Free</a>
+      <a href="attacks.html" class="btn btn-ghost">See What You'll Learn →</a>
+    </div>
+  </section>
+
+  <section class="reality">
+    <p class="reality-label">⚠️ The Reality</p>
+    <h2>Cyber attacks don't just target big companies.<br>They happen to <em>everyone.</em></h2>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-number">3.4B</span>
+        <span class="stat-text">Phishing emails are sent <strong>every single day</strong> — that's 39,000 per second</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-number">95%</span>
+        <span class="stat-text">Of cyber attacks succeed because of <strong>human error</strong>, not technical failures</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-number">1 in 3</span>
+        <span class="stat-text">People have clicked a phishing link without realizing it</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-number">$10.5T</span>
+        <span class="stat-text">Global cost of cybercrime by 2025 — affecting individuals, not just corporations</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="arguments">
+    <p class="section-label">// Why TriSecure?</p>
+    <h2 class="section-title">Learning cyber safety shouldn't feel like reading a manual.</h2>
+    <p class="section-sub">We made it hands-on, visual, and actually interesting.</p>
+    <div class="args-grid">
+      <div class="arg-card" style="--c:#00c8ff">
+        <span class="arg-icon">🎮</span>
+        <div class="arg-title">Learn by doing, not just reading</div>
+        <div class="arg-text">Instead of boring text, you interact with real simulations. You'll see a phishing email, experience an XSS attack, and go through a social engineering scenario — all safely.</div>
+      </div>
+      <div class="arg-card" style="--c:#ff4d6d">
+        <span class="arg-icon">🧠</span>
+        <div class="arg-title">Built for everyone, not just experts</div>
+        <div class="arg-text">You don't need to know anything about computers. We explain everything from scratch, in plain everyday language. If you can use a smartphone, you can use TriSecure.</div>
+      </div>
+      <div class="arg-card" style="--c:#00ff99">
+        <span class="arg-icon">✅</span>
+        <div class="arg-title">Test yourself with quizzes</div>
+        <div class="arg-text">After each simulation, a short quiz checks your understanding. You get instant feedback on every answer so you learn from your mistakes, not just feel bad about them.</div>
+      </div>
+      <div class="arg-card" style="--c:#ffb800">
+        <span class="arg-icon">📊</span>
+        <div class="arg-title">Track your progress</div>
+        <div class="arg-text">Your personal dashboard shows your scores, completed modules, and your awareness level. Watch yourself go from Beginner to Expert as you finish each simulation.</div>
+      </div>
+      <div class="arg-card" style="--c:#a78bfa">
+        <span class="arg-icon">⚡</span>
+        <div class="arg-title">Each module takes about 5 minutes</div>
+        <div class="arg-text">No hour-long videos. No 50-page PDFs. Each formation, simulation, and quiz fits in a coffee break. Short, focused, and actually memorable.</div>
+      </div>
+      <div class="arg-card" style="--c:#fb923c">
+        <span class="arg-icon">🔒</span>
+        <div class="arg-title">Knowledge that protects you for life</div>
+        <div class="arg-text">Once you know how these attacks work, you can't un-know them. You'll start spotting suspicious emails, fake websites, and manipulation tactics you would have missed before.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="who">
+    <p class="section-label">// Who is it for?</p>
+    <h2 class="section-title">TriSecure is for you — whoever you are.</h2>
+    <p class="section-sub" style="margin-bottom:36px;">You don't need a special reason to protect yourself online.</p>
+    <div class="who-grid">
+      <div class="who-card"><span class="who-icon">🎓</span><div><div class="who-title">Students</div><div class="who-text">Protect your accounts and personal data</div></div></div>
+      <div class="who-card"><span class="who-icon">👨‍💼</span><div><div class="who-title">Professionals</div><div class="who-text">Avoid attacks that target your work email</div></div></div>
+      <div class="who-card"><span class="who-icon">👨‍👩‍👧</span><div><div class="who-title">Families</div><div class="who-text">Keep your kids and parents safe online</div></div></div>
+      <div class="who-card"><span class="who-icon">🏢</span><div><div class="who-title">Small Businesses</div><div class="who-text">Train your team to spot social engineering</div></div></div>
+    </div>
+  </section>
+
+  <section class="how">
+    <div class="how-inner">
+      <p class="section-label">// How it works</p>
+      <h2 class="section-title" style="text-align:center;">Four steps. That's it.</h2>
+      <div class="steps">
+        <div class="step"><div class="step-circle">01</div><div class="step-title">Create your account</div><div class="step-text">Takes 30 seconds. Completely free. No credit card needed.</div></div>
+        <div class="step"><div class="step-circle">02</div><div class="step-title">Pick an attack to learn</div><div class="step-text">Choose from XSS, Phishing, or Social Engineering. Start with any one.</div></div>
+        <div class="step"><div class="step-circle">03</div><div class="step-title">Read + simulate</div><div class="step-text">Learn how the attack works, then experience it live in our safe simulator.</div></div>
+        <div class="step"><div class="step-circle">04</div><div class="step-title">Test yourself</div><div class="step-text">Take a short quiz and see your results instantly on your dashboard.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="final-cta">
+    <h2>Ready to stop being an easy target?</h2>
+    <p>It takes 5 minutes to start. It could save you a lot more than that.</p>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+      <a href="register.html" class="btn btn-primary">🚀 &nbsp; Create Free Account</a>
+      <a href="attacks.html" class="btn btn-ghost">Browse Simulations →</a>
+    </div>
+    <p class="cta-note">// No credit card. No spam. Just learning.</p>
+  </section>
+
+</div>
+
+<footer>
+  <span>© 2026 TRISECURE — EDUCATIONAL PLATFORM</span>
+  <span>Built for everyone. Free forever.</span>
+</footer>
+
+<script>
+  function toggleProfileMenu() {
+    document.querySelector('.nav-profile').classList.toggle('open');
+  }
+  document.addEventListener('click', function(e) {
+    const p = document.querySelector('.nav-profile');
+    if (p && !p.contains(e.target)) p.classList.remove('open');
+  });
+</script>
+</body>
+</html>

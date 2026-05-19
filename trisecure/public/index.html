@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="../js/plan.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TriSecure — Learn to Defend</title>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Outfit:wght@300;400;600;700;900&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg:        #050810;
+      --surface:   #0a0f1e;
+      --border:    #111827;
+      --grid:      rgba(0, 200, 255, 0.03);
+      --accent:    #00c8ff;
+      --accent2:   #ff4d6d;
+      --accent3:   #00ff99;
+      --text:      #e4e9f5;
+      --muted:     #4a5568;
+      --card-bg:   #0d1525;
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Outfit', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ─── GRID BACKGROUND ─── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(var(--grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ─── AMBIENT GLOWS ─── */
+    .glow-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(120px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.18;
+    }
+    .glow-orb.one {
+      width: 600px; height: 600px;
+      background: var(--accent);
+      top: -200px; left: -100px;
+    }
+    .glow-orb.two {
+      width: 500px; height: 500px;
+      background: var(--accent2);
+      bottom: -150px; right: -100px;
+    }
+
+    /* ─── NAVBAR ─── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 40px;
+      height: 64px;
+      background: rgba(5, 8, 16, 0.92);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 18px;
+      color: var(--accent);
+      letter-spacing: 2px;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+      padding-right: 24px;
+      border-right: 1px solid var(--border);
+      margin-right: 8px;
+    }
+    .nav-logo .shield {
+      width: 24px; height: 24px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex: 1;
+    }
+    .nav-link {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 5px;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .nav-link:hover { color: var(--text); background: rgba(255,255,255,0.05); }
+    .nav-link.active { color: var(--accent); background: rgba(0,200,255,0.08); }
+
+    /* Profile dropdown */
+    .nav-profile {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-left: auto;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      transition: all 0.2s;
+      user-select: none;
+    }
+    .nav-profile:hover { border-color: rgba(0,200,255,0.3); background: var(--card-bg); }
+
+    .profile-avatar {
+      width: 26px; height: 26px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: #050810;
+      flex-shrink: 0;
+    }
+    .profile-name {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 12px;
+      color: var(--text);
+      letter-spacing: 0.5px;
+    }
+    .profile-caret {
+      font-size: 8px;
+      color: var(--muted);
+      transition: transform 0.2s;
+    }
+    .nav-profile.open .profile-caret { transform: rotate(180deg); }
+
+    .profile-dropdown {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      min-width: 180px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.5);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-8px);
+      transition: all 0.2s ease;
+    }
+    .nav-profile.open .profile-dropdown {
+      opacity: 1;
+      pointer-events: all;
+      transform: translateY(0);
+    }
+    .dropdown-item {
+      display: block;
+      padding: 11px 16px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.5px;
+      color: var(--text);
+      text-decoration: none;
+      transition: background 0.15s;
+    }
+    .dropdown-item:hover { background: rgba(255,255,255,0.05); }
+    .dropdown-item.logout { color: var(--accent2); }
+    .dropdown-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 4px 0;
+    }
+
+    /* ─── HERO ─── */
+    .hero {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 100px 24px 60px;
+      text-align: center;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 3px;
+      color: var(--accent3);
+      border: 1px solid rgba(0,255,153,0.25);
+      background: rgba(0,255,153,0.06);
+      border-radius: 100px;
+      padding: 6px 18px;
+      margin-bottom: 36px;
+      animation: fadeUp 0.6s ease both;
+    }
+    .hero-badge::before {
+      content: '';
+      width: 6px; height: 6px;
+      background: var(--accent3);
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    .hero-title {
+      font-size: clamp(52px, 10vw, 110px);
+      font-weight: 900;
+      line-height: 0.95;
+      letter-spacing: -2px;
+      margin-bottom: 8px;
+      animation: fadeUp 0.6s 0.1s ease both;
+    }
+    .hero-title .line1 { display: block; color: var(--text); }
+    .hero-title .line2 {
+      display: block;
+      background: linear-gradient(90deg, var(--accent) 0%, var(--accent2) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-terminal {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: clamp(13px, 2vw, 16px);
+      color: var(--accent);
+      margin: 28px 0 16px;
+      min-height: 24px;
+      animation: fadeUp 0.6s 0.2s ease both;
+    }
+    .cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1em;
+      background: var(--accent);
+      margin-left: 2px;
+      vertical-align: text-bottom;
+      animation: blink 1s steps(1) infinite;
+    }
+
+    .hero-sub {
+      font-size: clamp(15px, 2vw, 18px);
+      color: var(--muted);
+      font-weight: 300;
+      max-width: 520px;
+      line-height: 1.7;
+      margin-bottom: 52px;
+      animation: fadeUp 0.6s 0.3s ease both;
+    }
+
+    /* ─── CTA BUTTONS ─── */
+    .cta-group {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 80px;
+      animation: fadeUp 0.6s 0.4s ease both;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 30px;
+      border-radius: 6px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 13px;
+      letter-spacing: 1.5px;
+      text-decoration: none;
+      text-transform: uppercase;
+      cursor: pointer;
+      border: none;
+      transition: all 0.25s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: white;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .btn:hover::after { opacity: 0.05; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent) 0%, #0090cc 100%);
+      color: #050810;
+      font-weight: 700;
+      box-shadow: 0 0 30px rgba(0,200,255,0.25);
+    }
+    .btn-primary:hover {
+      box-shadow: 0 0 50px rgba(0,200,255,0.4);
+      transform: translateY(-2px);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    .btn-ghost:hover {
+      border-color: rgba(255,255,255,0.3);
+      transform: translateY(-2px);
+    }
+
+    .btn-dim {
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid rgba(0,200,255,0.2);
+      font-size: 11px;
+      padding: 10px 22px;
+    }
+    .btn-dim:hover {
+      background: rgba(0,200,255,0.06);
+      border-color: rgba(0,200,255,0.4);
+    }
+
+    /* ─── STATS ROW ─── */
+    .stats-row {
+      display: flex;
+      gap: 48px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 0;
+      animation: fadeUp 0.6s 0.5s ease both;
+    }
+    .stat {
+      text-align: center;
+    }
+    .stat-num {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 28px;
+      color: var(--accent);
+      display: block;
+    }
+    .stat-label {
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    /* ─── SCROLL INDICATOR ─── */
+    .scroll-hint {
+      position: absolute;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: var(--muted);
+      animation: fadeUp 1s 1s ease both;
+    }
+    .scroll-line {
+      width: 1px;
+      height: 40px;
+      background: linear-gradient(to bottom, var(--muted), transparent);
+      animation: scrollLine 2s ease-in-out infinite;
+    }
+
+    /* ─── ATTACKS SECTION ─── */
+    .section {
+      position: relative;
+      z-index: 1;
+      padding: 100px 24px;
+    }
+
+    .section-label {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 4px;
+      color: var(--accent);
+      text-transform: uppercase;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .section-title {
+      font-size: clamp(28px, 5vw, 42px);
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 12px;
+      letter-spacing: -0.5px;
+    }
+    .section-sub {
+      font-size: 15px;
+      color: var(--muted);
+      text-align: center;
+      max-width: 480px;
+      margin: 0 auto 64px;
+      line-height: 1.7;
+    }
+
+    /* ─── ATTACK CARDS ─── */
+    .attacks-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    .attack-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 36px 28px;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s ease;
+      cursor: pointer;
+      text-decoration: none;
+      display: block;
+      color: inherit;
+    }
+    .attack-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: var(--card-accent);
+      transform: scaleX(0);
+      transition: transform 0.3s ease;
+    }
+    .attack-card:hover {
+      border-color: rgba(255,255,255,0.08);
+      transform: translateY(-6px);
+      box-shadow: 0 24px 48px rgba(0,0,0,0.4);
+    }
+    .attack-card:hover::before { transform: scaleX(1); }
+
+    .attack-card.xss   { --card-accent: #00c8ff; }
+    .attack-card.phish { --card-accent: #ff4d6d; }
+    .attack-card.social{ --card-accent: #00ff99; }
+
+    .card-icon {
+      font-size: 36px;
+      margin-bottom: 20px;
+      display: block;
+    }
+    .card-tag {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 3px;
+      margin-bottom: 16px;
+      display: inline-block;
+    }
+    .attack-card.xss    .card-tag { background: rgba(0,200,255,0.1);  color: #00c8ff; }
+    .attack-card.phish  .card-tag { background: rgba(255,77,109,0.1); color: #ff4d6d; }
+    .attack-card.social .card-tag { background: rgba(0,255,153,0.1);  color: #00ff99; }
+
+    .card-title {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      letter-spacing: -0.3px;
+    }
+    .card-desc {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.7;
+      margin-bottom: 24px;
+    }
+    .card-link {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 1px;
+      color: var(--card-accent);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: gap 0.2s;
+    }
+    .attack-card:hover .card-link { gap: 12px; }
+
+    .card-bg-num {
+      position: absolute;
+      bottom: -20px; right: 16px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 100px;
+      font-weight: 900;
+      color: rgba(255,255,255,0.02);
+      line-height: 1;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    /* ─── HOW IT WORKS ─── */
+    .steps-row {
+      display: flex;
+      gap: 0;
+      max-width: 900px;
+      margin: 0 auto;
+      position: relative;
+    }
+    .steps-row::before {
+      content: '';
+      position: absolute;
+      top: 28px;
+      left: calc(16.66% + 28px);
+      right: calc(16.66% + 28px);
+      height: 1px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      opacity: 0.3;
+    }
+    .step {
+      flex: 1;
+      text-align: center;
+      padding: 0 16px;
+    }
+    .step-num {
+      width: 56px; height: 56px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 20px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 13px;
+      color: var(--accent);
+      position: relative;
+      z-index: 1;
+    }
+    .step-title {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .step-desc {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* ─── FOOTER CTA ─── */
+    .footer-cta {
+      position: relative;
+      z-index: 1;
+      padding: 100px 24px;
+      text-align: center;
+      border-top: 1px solid var(--border);
+    }
+    .footer-cta-title {
+      font-size: clamp(28px, 5vw, 48px);
+      font-weight: 900;
+      letter-spacing: -1px;
+      margin-bottom: 16px;
+    }
+    .footer-cta-sub {
+      font-size: 16px;
+      color: var(--muted);
+      margin-bottom: 40px;
+    }
+
+    footer {
+      position: relative;
+      z-index: 1;
+      border-top: 1px solid var(--border);
+      padding: 24px 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    footer span {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 1px;
+    }
+    .footer-attacks {
+      display: flex;
+      gap: 16px;
+    }
+    .footer-attacks span {
+      font-size: 10px;
+      letter-spacing: 2px;
+    }
+
+    /* ─── ANIMATIONS ─── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0; }
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50%       { transform: scale(1.5); opacity: 0.5; }
+    }
+    @keyframes scrollLine {
+      0%   { transform: scaleY(0); transform-origin: top; }
+      50%  { transform: scaleY(1); transform-origin: top; }
+      51%  { transform: scaleY(1); transform-origin: bottom; }
+      100% { transform: scaleY(0); transform-origin: bottom; }
+    }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 768px) {
+      nav { padding: 0 20px; }
+      .nav-link { display: none; }
+      .profile-name { display: none; }
+      footer { flex-direction: column; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Ambient glows -->
+  <div class="glow-orb one"></div>
+  <div class="glow-orb two"></div>
+
+  <!-- ─── NAVBAR ─── -->
+  <nav>
+    <a href="index.html" class="nav-logo">
+      <span class="shield"></span>
+      TRI<span style="color:var(--accent2)">SECURE</span>
+    </a>
+    <div class="nav-links">
+      <a href="index.html" class="nav-link active">Home</a>
+      <a href="attacks.html" class="nav-link">Attacks</a>
+      <a href="xss-formation.html" class="nav-link">Formation</a>
+      <a href="xss-simulation.html" class="nav-link">Simulation</a>
+      <a href="xss-quiz.html" class="nav-link">Quiz</a>
+      <div class="nav-profile" onclick="toggleProfileMenu()">
+        <div class="profile-avatar">U</div>
+        <span class="profile-name">Profile</span>
+        <span class="profile-caret">▼</span>
+        <div class="profile-dropdown" id="profileDropdown">
+          <a href="dashboard.html" class="dropdown-item">📊 Dashboard</a>
+          <a href="#" class="dropdown-item">⚙️ Settings</a>
+          <div class="dropdown-divider"></div>
+          <a href="login.html" class="dropdown-item logout">🚪 Logout</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ─── HERO ─── -->
+  <section class="hero">
+    <div class="hero-badge">🛡️ &nbsp; EDUCATIONAL CYBERSECURITY PLATFORM</div>
+
+    <h1 class="hero-title">
+      <span class="line1">LEARN TO</span>
+      <span class="line2">DEFEND.</span>
+    </h1>
+
+    <p class="hero-terminal" id="terminal">&gt; <span class="cursor"></span></p>
+
+    <p class="hero-sub">
+      TriSecure teaches you how real cyber attacks work through
+      interactive simulations — so you can recognize and stop them.
+    </p>
+
+    <div class="cta-group">
+      <a href="register.html" class="btn btn-primary">
+        🚀 &nbsp; Start Learning
+      </a>
+      <a href="description.html" class="btn btn-ghost">
+        Why TriSecure? →
+      </a>
+      <a href="login.html" class="btn btn-dim">
+        Already have an account
+      </a>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat">
+        <span class="stat-num">3</span>
+        <span class="stat-label">Attack Types</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">~5<small style="font-size:16px">min</small></span>
+        <span class="stat-label">Per Formation</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">100%</span>
+        <span class="stat-label">Free to Learn</span>
+      </div>
+    </div>
+
+    <div class="scroll-hint">
+      <span>SCROLL</span>
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- ─── ATTACKS SECTION ─── -->
+  <section class="section">
+    <p class="section-label">// What you'll learn</p>
+    <h2 class="section-title">Three Attacks. One Platform.</h2>
+    <p class="section-sub">Each module gives you theory, a live simulation, and a quiz to test your knowledge.</p>
+
+    <div class="attacks-grid">
+
+      <!-- XSS -->
+      <a href="xss-formation.html" class="attack-card xss">
+        <span class="card-bg-num">01</span>
+        <span class="card-icon">⚡</span>
+        <span class="card-tag">XSS Attack</span>
+        <h3 class="card-title">Cross-Site Scripting</h3>
+        <p class="card-desc">
+          Discover how attackers inject malicious scripts into trusted websites
+          to steal cookies, hijack sessions, and redirect users.
+        </p>
+        <span class="card-link">Start Formation →</span>
+      </a>
+
+      <!-- Phishing -->
+      <a href="phishing-formation.html" class="attack-card phish">
+        <span class="card-bg-num">02</span>
+        <span class="card-icon">🎣</span>
+        <span class="card-tag">Phishing</span>
+        <h3 class="card-title">Phishing Emails</h3>
+        <p class="card-desc">
+          Learn to spot fake emails, fraudulent links, and credential harvesting
+          tactics used by attackers every day.
+        </p>
+        <span class="card-link">Start Formation →</span>
+      </a>
+
+      <!-- Social Engineering -->
+      <a href="social-formation.html" class="attack-card social">
+        <span class="card-bg-num">03</span>
+        <span class="card-icon">🎭</span>
+        <span class="card-tag">Social Engineering</span>
+        <h3 class="card-title">Social Engineering</h3>
+        <p class="card-desc">
+          Understand how manipulators exploit human psychology — urgency,
+          trust, authority — to bypass even the strongest technical defenses.
+        </p>
+        <span class="card-link">Start Formation →</span>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- ─── HOW IT WORKS ─── -->
+  <section class="section" style="padding-top: 0;">
+    <p class="section-label">// How it works</p>
+    <h2 class="section-title">Simple. Effective. Memorable.</h2>
+    <p class="section-sub">Four steps to go from zero to cyber-aware.</p>
+
+    <div class="steps-row">
+      <div class="step">
+        <div class="step-num">01</div>
+        <div class="step-title">Create Account</div>
+        <div class="step-desc">Register in seconds. No credit card. Free forever.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <div class="step-title">Read Formation</div>
+        <div class="step-desc">Learn how each attack works with clear explanations and real examples.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <div class="step-title">Live Simulation</div>
+        <div class="step-desc">Experience the attack yourself in a safe, controlled environment.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">04</div>
+        <div class="step-title">Take the Quiz</div>
+        <div class="step-desc">Test your knowledge. See your score and progress on your dashboard.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── FOOTER CTA ─── -->
+  <div class="footer-cta">
+    <h2 class="footer-cta-title">Ready to start?</h2>
+    <p class="footer-cta-sub">Create your free account and begin your first simulation in minutes.</p>
+    <div class="cta-group" style="margin-bottom: 0;">
+      <a href="register.html" class="btn btn-primary">🚀 &nbsp; Create Free Account</a>
+      <a href="attacks.html" class="btn btn-ghost">Browse Simulations →</a>
+    </div>
+  </div>
+
+  <!-- ─── FOOTER ─── -->
+  <footer>
+    <span>© 2026 TRISECURE — EDUCATIONAL PLATFORM</span>
+    <div class="footer-attacks">
+      <span style="color:#00c8ff">⚡ XSS</span>
+      <span style="color:#ff4d6d">🎣 PHISHING</span>
+      <span style="color:#00ff99">🎭 SOCIAL ENG.</span>
+    </div>
+  </footer>
+
+  <!-- ─── TYPING EFFECT ─── -->
+  <script>
+    const lines = [
+      "Initializing TriSecure platform...",
+      "Loading XSS simulation module...",
+      "Phishing detection training ready.",
+      "Social Engineering defense loaded.",
+      "Your cyber awareness starts here.",
+    ];
+    let lineIdx = 0, charIdx = 0, deleting = false;
+    const el = document.getElementById('terminal');
+
+    function type() {
+      const line = lines[lineIdx];
+      const display = deleting ? line.slice(0, charIdx--) : line.slice(0, charIdx++);
+      el.innerHTML = `&gt; ${display}<span class="cursor"></span>`;
+
+      if (!deleting && charIdx > line.length) {
+        deleting = true;
+        setTimeout(type, 2000);
+        return;
+      }
+      if (deleting && charIdx < 0) {
+        deleting = false;
+        charIdx = 0;
+        lineIdx = (lineIdx + 1) % lines.length;
+      }
+      setTimeout(type, deleting ? 28 : 55);
+    }
+    type();
+  </script>
+
+  <!-- ─── PROFILE DROPDOWN JS ─── -->
+  <script>
+    function toggleProfileMenu() {
+      document.querySelector('.nav-profile').classList.toggle('open');
+    }
+    document.addEventListener('click', function(e) {
+      const profile = document.querySelector('.nav-profile');
+      if (profile && !profile.contains(e.target)) {
+        profile.classList.remove('open');
+      }
+    });
+  </script>
+
+</body>
+</html>
